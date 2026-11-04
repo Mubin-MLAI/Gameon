@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game On – Let’s Begin | Under Construction</title>
+<meta name="description" content="Game On is getting the turf ready. Our cricket, football and tennis website is coming soon.">
+<meta property="og:title" content="Game On – Let’s Begin"><meta property="og:description" content="Under construction. Cricket, football and tennis, coming soon.">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;700&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1b18;--gold:#f3cf6a;--gold2:#d9a520;--text:#f6efdd;--muted:#b5aa90;--grad:linear-gradient(110deg,#a8740f,#f8dc84,#d9a520,#f8dc84,#a8740f);color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 35%,#4a4033,var(--bg) 70%);color:var(--text);font:400 17px/1.6 'DM Sans',system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.tape{height:26px;background:repeating-linear-gradient(-45deg,#f3cf6a 0 22px,#111 22px 44px);flex:none}
+main{flex:1;display:grid;place-items:center;text-align:center;padding:40px 22px}
+.ball{width:76px;height:76px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe9a8,#d9a520 55%,#8a5f0c);box-shadow:inset -8px -10px 18px #0006,0 0 40px #d9a52055;animation:b 1.3s cubic-bezier(.3,0,.7,1) infinite alternate}
+.sh{width:70px;height:10px;margin:0 auto 34px;border-radius:50%;background:#000a;filter:blur(4px);animation:s 1.3s cubic-bezier(.3,0,.7,1) infinite alternate}
+@keyframes b{from{transform:translateY(-46px)}to{transform:translateY(0)}}@keyframes s{from{transform:scale(.5);opacity:.4}to{transform:scale(1);opacity:1}}
+.logo{font:700 clamp(3.4rem,13vw,8rem)/.95 'Josefin Sans','Trebuchet MS',sans-serif;margin:0;background:var(--grad);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 7s linear infinite}
+@keyframes sh{to{background-position:-220% 0}}
+.tag{font:500 1rem 'Josefin Sans',sans-serif;letter-spacing:.35em;color:var(--gold);margin:14px 0 30px}
+h2{font:700 clamp(1.5rem,4vw,2.2rem)/1.2 'Josefin Sans',sans-serif;margin:0 0 12px}
+p{max-width:46ch;margin:0 auto 28px;color:var(--muted)}
+.sports{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.sports span{border:1.5px solid #d9a52066;border-radius:99px;padding:8px 20px;color:var(--gold);font-weight:700}
+.btn{display:inline-block;background:var(--grad);background-size:200% auto;color:#111;font-weight:700;border-radius:99px;padding:14px 30px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px #d9a52055}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 22px 24px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="tape" aria-hidden="true"></div>
+<main><div>
+<div class="ball" aria-hidden="true"></div><div class="sh" aria-hidden="true"></div>
+<h1 class="logo">GAME ON</h1>
+<div class="tag">LET’S BEGIN</div>
+<h2>We’re getting the turf ready.</h2>
+<p>Our new website is under construction. Soon you’ll be able to see the turf and book your slot for cricket, football and tennis.</p>
+<div class="sports"><span>Cricket</span><span>Football</span><span>Tennis</span></div>
+<a class="btn" href="https://www.instagram.com/gameon.letsbegin/" target="_blank" rel="noopener">Follow us on Instagram</a>
+</div></main>
+<div class="tape" aria-hidden="true"></div>
+<footer>© 2026 Game On – Let’s Begin</footer>
+</body></html>

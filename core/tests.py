@@ -6,6 +6,8 @@ import json
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.contrib.staticfiles import finders
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -14,6 +16,41 @@ from django.urls import reverse
 from .booking_services import BookingConflict, create_booking, create_maintenance_block
 from .forms import RegistrationForm
 from .models import Booking, Customer, Facility, MaintenanceBlock, Payment, PaymentOrder
+
+
+class LandingPageTests(TestCase):
+	def test_root_serves_index_html_and_landing_assets_are_discoverable(self):
+		response = self.client.get(reverse("landing"))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertTemplateUsed(response, "index.html")
+		self.assertContains(response, "Play Hard. Play at GameOn.")
+		self.assertContains(response, reverse("home"))
+		self.assertIsNotNone(finders.find("output.css"))
+		self.assertIsNotNone(finders.find("main.js"))
+		self.assertIsNotNone(finders.find("img/gameon-logo.jpeg"))
+
+	def test_existing_django_home_page_remains_available_at_portal(self):
+		response = self.client.get(reverse("home"))
+
+		self.assertEqual(response.status_code, 200)
+
+	def test_landing_pages_load_with_static_assets(self):
+		pages = (
+			("landing_about", "about.html"),
+			("landing_pricing", "pricing.html"),
+			("landing_gallery", "gallery.html"),
+			("landing_contact", "contactus.html"),
+		)
+
+		for url_name, template_name in pages:
+			with self.subTest(page=template_name):
+				response = self.client.get(reverse(url_name))
+
+				self.assertEqual(response.status_code, 200)
+				self.assertTemplateUsed(response, template_name)
+				self.assertContains(response, "/static/output.css")
+				self.assertContains(response, "/static/main.js")
 
 
 class BookingAvailabilityTests(TestCase):
@@ -900,3 +937,186 @@ class CustomerRazorpayFlowTests(TestCase):
 		self.assertEqual(booking.status, Booking.Status.CONFIRMED)
 		self.assertEqual(booking.advance_paid, booking.total_amount)
 		self.assertEqual(booking.balance_due, Decimal("0.00"))
+
+
+class JWTAuthenticationApiTests(TestCase):
+	def setUp(self):
+		cache.clear()
+		self.user = User.objects.create_user(
+			username="9876500100",
+			password="Original-Password-12345",
+			first_name="API Customer",
+			email="api@example.com",
+		)
+		self.customer = Customer.objects.create(
+			user=self.user,
+			name="API Customer",
+			mobile=self.user.username,
+			email=self.user.email,
+		)
+
+	def post_json(self, url, data, *, authorization=None):
+		headers = {"HTTP_AUTHORIZATION": authorization} if authorization else {}
+		return self.client.post(
+			url,
+			data=json.dumps(data),
+			content_type="application/json",
+			**headers,
+		)
+
+	def get_access_token(self, *, username=None, password="Original-Password-12345"):
+		response = self.post_json(reverse("api_login"), {
+			"username": username or self.user.username,
+			"password": password,
+		})
+		self.assertEqual(response.status_code, 200)
+		return response.json()["data"]["access"], response.json()["data"]["refresh"]
+
+	def test_register_creates_existing_django_user_and_ignores_submitted_role(self):
+		response = self.post_json(reverse("api_register"), {
+			"name": "New Player",
+			"mobile": "9876500101",
+			"email": "new-player@example.com",
+			"password": "Very-Strong-Password-724!",
+			"password_confirm": "Very-Strong-Password-724!",
+			"role": "admin",
+		})
+
+		self.assertEqual(response.status_code, 201)
+		user = User.objects.get(username="9876500101")
+		self.assertTrue(user.check_password("Very-Strong-Password-724!"))
+		self.assertFalse(user.is_staff)
+		self.assertFalse(user.is_superuser)
+		self.assertEqual(user.gameon_customer.name, "New Player")
+		self.assertEqual(response.json()["data"]["role"], "customer")
+
+	def test_login_returns_bearer_tokens_and_profile_is_private(self):
+		unauthenticated = self.client.get(reverse("api_profile"))
+		self.assertEqual(unauthenticated.status_code, 401)
+		self.assertEqual(unauthenticated.json()["status"], "error")
+
+		access, _ = self.get_access_token()
+		response = self.client.get(
+			reverse("api_profile"),
+			HTTP_AUTHORIZATION=f"Bearer {access}",
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.json()["data"]["mobile"], self.user.username)
+		self.assertEqual(response.json()["data"]["role"], "customer")
+
+	def test_login_is_rate_limited(self):
+		for _ in range(5):
+			response = self.post_json(reverse("api_login"), {
+				"username": self.user.username,
+				"password": "incorrect",
+			})
+			self.assertEqual(response.status_code, 401)
+
+		response = self.post_json(reverse("api_login"), {
+			"username": self.user.username,
+			"password": "incorrect",
+		})
+		self.assertEqual(response.status_code, 429)
+		self.assertEqual(response.json()["status"], "error")
+
+	def test_profile_updates_only_authenticated_users_editable_fields(self):
+		access, _ = self.get_access_token()
+		response = self.post_json(reverse("api_profile"), {
+			"name": "Updated Name",
+			"email": "updated@example.com",
+			"role": "super_admin",
+			"is_staff": True,
+			"username": "9876500999",
+		}, authorization=f"Bearer {access}")
+
+		self.assertEqual(response.status_code, 405)
+		response = self.client.put(
+			reverse("api_profile"),
+			data=json.dumps({
+				"name": "Updated Name",
+				"email": "updated@example.com",
+				"role": "super_admin",
+				"is_staff": True,
+				"username": "9876500999",
+			}),
+			content_type="application/json",
+			HTTP_AUTHORIZATION=f"Bearer {access}",
+		)
+
+		self.user.refresh_from_db()
+		self.customer.refresh_from_db()
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(self.user.first_name, "Updated Name")
+		self.assertEqual(self.user.email, "updated@example.com")
+		self.assertEqual(self.user.username, "9876500100")
+		self.assertFalse(self.user.is_staff)
+		self.assertEqual(self.customer.name, "Updated Name")
+		self.assertEqual(self.customer.email, "updated@example.com")
+
+	def test_refresh_rotates_and_blacklists_previous_refresh_token(self):
+		_, refresh = self.get_access_token()
+		response = self.post_json(reverse("api_token_refresh"), {"refresh": refresh})
+
+		self.assertEqual(response.status_code, 200)
+		self.assertNotEqual(response.json()["data"]["refresh"], refresh)
+		reuse_response = self.post_json(reverse("api_token_refresh"), {"refresh": refresh})
+		self.assertEqual(reuse_response.status_code, 401)
+		self.assertEqual(reuse_response.json()["status"], "error")
+
+	def test_logout_requires_a_refresh_token_belonging_to_authenticated_user(self):
+		access, own_refresh = self.get_access_token()
+		other = User.objects.create_user(
+			username="9876500102",
+			password="Other-Password-12345",
+		)
+		other_tokens = self.post_json(reverse("api_login"), {
+			"username": other.username,
+			"password": "Other-Password-12345",
+		}).json()["data"]
+
+		foreign_token_response = self.post_json(
+			reverse("api_logout"),
+			{"refresh": other_tokens["refresh"]},
+			authorization=f"Bearer {access}",
+		)
+		self.assertEqual(foreign_token_response.status_code, 400)
+
+		logout_response = self.post_json(
+			reverse("api_logout"),
+			{"refresh": own_refresh},
+			authorization=f"Bearer {access}",
+		)
+		self.assertEqual(logout_response.status_code, 200)
+		reuse_response = self.post_json(reverse("api_token_refresh"), {"refresh": own_refresh})
+		self.assertEqual(reuse_response.status_code, 401)
+
+	def test_password_change_validates_current_password_and_revokes_refresh_tokens(self):
+		access, refresh = self.get_access_token()
+		invalid_response = self.post_json(
+			reverse("api_change_password"),
+			{
+				"current_password": "wrong",
+				"new_password": "New-Strong-Password-628!",
+				"new_password_confirm": "New-Strong-Password-628!",
+			},
+			authorization=f"Bearer {access}",
+		)
+		self.assertEqual(invalid_response.status_code, 400)
+
+		response = self.post_json(
+			reverse("api_change_password"),
+			{
+				"current_password": "Original-Password-12345",
+				"new_password": "New-Strong-Password-628!",
+				"new_password_confirm": "New-Strong-Password-628!",
+			},
+			authorization=f"Bearer {access}",
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.user.refresh_from_db()
+		self.assertFalse(self.user.check_password("Original-Password-12345"))
+		self.assertTrue(self.user.check_password("New-Strong-Password-628!"))
+		refresh_response = self.post_json(reverse("api_token_refresh"), {"refresh": refresh})
+		self.assertEqual(refresh_response.status_code, 401)

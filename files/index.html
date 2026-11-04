@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameOn | Cricket, Football & Tennis Turf</title>
+  <meta name="description" content="Floodlit cricket, football and tennis turf. Check slots and book online in under a minute.">
+  <meta name="theme-color" content="#171512">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GameOn | Play Hard. Play at GameOn.">
+  <meta property="og:description" content="Premium floodlit turf for cricket, football and tennis. Book your slot online.">
+  <meta property="og:image" content="{% static 'img/gameon-logo.jpeg' %}">
+  <link rel="icon" href="{% static 'img/gameon-logo.jpeg' %}" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'output.css' %}">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- HERO -->
+    <section id="hero" class="grain relative flex min-h-screen items-center overflow-hidden bg-[radial-gradient(ellipse_at_70%_30%,#493214_0%,#171512_60%)]">
+      <!-- Optional: <video autoplay muted loop playsinline class="absolute inset-0 h-full w-full object-cover opacity-30" src="assets/video/hero.mp4"></video> -->
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div class="hero-ball absolute right-[8%] top-[18%]" data-depth="1.2"><div class="hero-ball-inner" data-depth="1.2"><div class="ball ball-cricket relative h-24 w-24 animate-float shadow-[0_0_60px_rgba(217,170,82,.35)] md:h-36 md:w-36"></div></div></div>
+        <div class="hero-ball absolute right-[26%] top-[52%]" data-depth="0.7"><div class="hero-ball-inner" data-depth="0.7"><div class="ball ball-football relative h-32 w-32 animate-float shadow-[0_0_60px_rgba(255,255,255,.25)] [animation-delay:-2s] md:h-52 md:w-52"></div></div></div>
+        <div class="hero-ball absolute right-[4%] top-[64%]" data-depth="1.6"><div class="hero-ball-inner" data-depth="1.6"><div class="ball ball-tennis relative h-16 w-16 animate-float shadow-[0_0_50px_rgba(217,170,82,.4)] [animation-delay:-4s] md:h-24 md:w-24"></div></div></div>
+      </div>
+      <div class="container-x relative z-10 pt-28">
+        <p class="hero-fade mb-4 text-sm font-semibold text-turf">Cricket &bull; Football &bull; Tennis</p>
+        <h1 id="hero-title" class="h-display text-[clamp(3.5rem,11vw,10rem)]">Play Hard. Play at GameOn.</h1>
+        <p class="hero-fade mt-6 max-w-xl text-lg text-white/70">Floodlit, professionally laid turf. Pick your sport, pick your slot, and be on the pitch tonight.</p>
+        <div class="hero-fade mt-10 flex flex-wrap gap-4">
+          <a href="{% url 'home' %}" class="btn btn-primary magnetic">Book a Slot</a>
+          <a href="games.html" class="btn btn-ghost magnetic">Explore Games</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="relative z-10 -mt-1 overflow-hidden border-y border-white/10 bg-turf py-4 text-night" aria-hidden="true">
+      <div class="flex w-max animate-marquee whitespace-nowrap font-display text-3xl tracking-widest">
+        <span class="px-6">CRICKET &bull; FOOTBALL &bull; TENNIS &bull; BOOK NOW &bull; CRICKET &bull; FOOTBALL &bull; TENNIS &bull; BOOK NOW &bull;</span>
+        <span class="px-6">CRICKET &bull; FOOTBALL &bull; TENNIS &bull; BOOK NOW &bull; CRICKET &bull; FOOTBALL &bull; TENNIS &bull; BOOK NOW &bull;</span>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <section class="section" aria-label="GameOn in numbers">
+      <dl class="container-x grid grid-cols-2 gap-6 md:grid-cols-4" data-stagger>
+        <div class="glass p-6 text-center"><dd class="font-display text-6xl text-turf" data-count="12500" data-suffix="+">0</dd><dt class="mt-1 text-white/60">Happy players</dt></div>
+        <div class="glass p-6 text-center"><dd class="font-display text-6xl text-turf" data-count="8400" data-suffix="+">0</dd><dt class="mt-1 text-white/60">Matches played</dt></div>
+        <div class="glass p-6 text-center"><dd class="font-display text-6xl text-turf" data-count="30000" data-suffix=" sq ft">0</dd><dt class="mt-1 text-white/60">Turf area</dt></div>
+        <div class="glass p-6 text-center"><dd class="font-display text-6xl text-turf" data-count="4.9" data-suffix="/5">0</dd><dt class="mt-1 text-white/60">Average rating</dt></div>
+      </dl>
+    </section>
+
+    <!-- SPORTS CARDS -->
+    <section class="section pt-0">
+      <div class="container-x">
+        <h2 class="h-display text-5xl md:text-7xl" data-reveal>Choose your game</h2>
+        <div class="mt-12 grid gap-6 md:grid-cols-3" data-stagger>
+          <a href="pricing.html#cricket" class="tilt group relative block overflow-hidden rounded-3xl border border-white/10 bg-panel p-8 pt-56 [transform-style:preserve-3d]">
+            <img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&amp;fit=crop&amp;w=1000&amp;q=80" alt="Cricket match on the field" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-night via-night/65 to-night/10"></div>
+            <div class="tilt-glow absolute inset-0"></div>
+            <h3 class="h-display relative text-5xl">Cricket</h3>
+            <p class="relative mt-2 text-white/75">Box cricket and full-length nets. Stumps, bats and balls included.</p>
+          </a>
+          <a href="pricing.html#football" class="tilt group relative block overflow-hidden rounded-3xl border border-white/10 bg-panel p-8 pt-56 [transform-style:preserve-3d]">
+            <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&amp;fit=crop&amp;w=1000&amp;q=80" alt="Footballers playing on the pitch" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-night via-night/65 to-night/10"></div>
+            <div class="tilt-glow absolute inset-0"></div>
+            <h3 class="h-display relative text-5xl">Football</h3>
+            <p class="relative mt-2 text-white/75">5-a-side and 7-a-side on shock-absorbing artificial grass.</p>
+          </a>
+          <a href="pricing.html#tennis" class="tilt group relative block overflow-hidden rounded-3xl border border-white/10 bg-panel p-8 pt-56 [transform-style:preserve-3d]">
+            <img src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&amp;fit=crop&amp;w=1000&amp;q=80" alt="Tennis court ready for a game" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-night via-night/65 to-night/10"></div>
+            <div class="tilt-glow absolute inset-0"></div>
+            <h3 class="h-display relative text-5xl">Tennis</h3>
+            <p class="relative mt-2 text-white/75">A floodlit court with rackets and balls on request.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="section pt-0">
+      <div class="container-x">
+        <div class="grain relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#6a4a20,#D9AA52,#F3D28B,#6a4a20)] bg-[length:300%_300%] animate-gradient p-10 text-center text-night md:p-20" data-reveal>
+          <h2 class="h-display text-5xl md:text-8xl">Your slot is waiting</h2>
+          <p class="mx-auto mt-4 max-w-md font-medium">Evening and weekend slots go first. Lock yours in now.</p>
+          <a href="{% url 'home' %}" class="btn magnetic mt-8 bg-night text-white hover:shadow-glow">Book a Slot</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="{% static 'main.js' %}"></script>
+  <script src="{% static 'home.js' %}"></script>
+</body>
+</html>

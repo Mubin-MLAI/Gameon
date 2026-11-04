@@ -17,10 +17,17 @@ Including another URLconf
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/login/', auth_views.LoginView.as_view(template_name='core/form_page.html', extra_context={"title": "Welcome back", "eyebrow": "SIGN IN"}), name='login'),
     path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('api/auth/', include('core.auth_urls')),
+    path('about.html', TemplateView.as_view(template_name='about.html'), name='landing_about'),
+    path('pricing.html', TemplateView.as_view(template_name='pricing.html'), name='landing_pricing'),
+    path('gallery.html', TemplateView.as_view(template_name='gallery.html'), name='landing_gallery'),
+    path('contactus.html', TemplateView.as_view(template_name='contactus.html'), name='landing_contact'),
+    path('', TemplateView.as_view(template_name='index.html'), name='landing'),
     path('', include('core.urls')),
 ]

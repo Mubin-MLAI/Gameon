@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About GameOn | Sports Turf for Every Game</title>
+  <meta name="description" content="Get to know GameOn: floodlit cricket, football and tennis turf, premium playing surfaces and amenities for teams and players.">
+  <meta name="theme-color" content="#171512">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About GameOn | Sports Turf for Every Game">
+  <meta property="og:description" content="Discover the facilities, sports and player experiences that make GameOn a place to play.">
+  <link rel="icon" href="{% static 'img/gameon-logo.jpeg' %}" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'output.css' %}">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="relative overflow-hidden bg-[radial-gradient(ellipse_at_70%_30%,#493214_0%,#171512_65%)] pb-16 pt-36 md:pb-20 md:pt-44">
+      <div class="container-x relative z-10">
+        <p class="mb-4 text-sm font-semibold uppercase tracking-[.25em] text-turf">A place to play</p>
+        <h1 class="h-display text-6xl md:text-8xl">About <span class="text-turf">GameOn</span></h1>
+        <p class="mt-6 max-w-2xl text-lg text-white/70">GameOn brings cricket, football and tennis together on professionally laid, floodlit turf. Book a game with your team, make time to practice, and enjoy the facilities before and after the final whistle.</p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a href="pricing.html" class="btn btn-primary magnetic">Explore Booking &amp; Pricing</a>
+          <a href="gallery.html" class="btn btn-ghost magnetic">See the Gallery</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="why-heading">
+      <div class="container-x">
+        <div class="max-w-2xl">
+          <p class="text-sm font-semibold uppercase tracking-[.2em] text-turf">Made for game day</p>
+          <h2 id="why-heading" class="h-display mt-3 text-5xl md:text-7xl">Why teams pick GameOn</h2>
+          <p class="mt-4 text-white/60">From a late-night match to the essentials between games, the venue is designed to help your team focus on playing.</p>
+        </div>
+
+        <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <li class="glass p-6">
+            <svg class="h-9 w-9 text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+            <h3 class="mt-4 font-semibold">Floodlights</h3>
+            <p class="mt-1 text-sm text-white/60">Even, glare-free light for night games.</p>
+          </li>
+          <li class="glass p-6">
+            <svg class="h-9 w-9 text-turf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 18c3-4 6-4 9 0s6 4 9 0M3 12c3-4 6-4 9 0s6 4 9 0"/></svg>
+            <h3 class="mt-4 font-semibold">Premium turf</h3>
+            <p class="mt-1 text-sm text-white/60">FIFA-grade grass that is easy on the knees.</p>
+          </li>
+          <li class="glass p-6">
+            <svg class="h-9 w-9 text-ember" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 17V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>
+            <h3 class="mt-4 font-semibold">Parking</h3>
+            <p class="mt-1 text-sm text-white/60">Space for 40 cars and 60 bikes, free for players.</p>
+          </li>
+          <li class="glass p-6">
+            <svg class="h-9 w-9 text-turf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8v18M14 8h5a1 1 0 0 1 1 1v12M2 21h20M9 9v.01M9 13v.01"/></svg>
+            <h3 class="mt-4 font-semibold">Changing rooms</h3>
+            <p class="mt-1 text-sm text-white/60">Clean lockers, showers and drinking water.</p>
+          </li>
+          <li class="glass p-6">
+            <svg class="h-9 w-9 text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h12v5a6 6 0 0 1-12 0V8ZM17 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/></svg>
+            <h3 class="mt-4 font-semibold">Refreshments</h3>
+            <p class="mt-1 text-sm text-white/60">Cold drinks, chai and snacks at the on-site cafe.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section bg-panel" aria-labelledby="testimonials-heading">
+      <div class="container-x">
+        <div class="max-w-2xl">
+          <p class="text-sm font-semibold uppercase tracking-[.2em] text-turf">Player stories</p>
+          <h2 id="testimonials-heading" class="h-display mt-3 text-5xl md:text-7xl">Heard on the turf</h2>
+        </div>
+        <div class="mt-10 grid gap-5 lg:grid-cols-3">
+          <figure class="glass flex flex-col p-7 md:p-8">
+            <blockquote class="flex-1 text-xl leading-relaxed">“Best turf in the city. The lights are perfect and booking took under a minute.”</blockquote>
+            <figcaption class="mt-6 text-sm font-semibold text-turf">Rohan K. <span class="font-normal text-white/55">— weekend cricket captain</span></figcaption>
+          </figure>
+          <figure class="glass flex flex-col p-7 md:p-8">
+            <blockquote class="flex-1 text-xl leading-relaxed">“We moved our office 7-a-side league here. The grass is soft and the changing rooms are spotless.”</blockquote>
+            <figcaption class="mt-6 text-sm font-semibold text-turf">Priya S. <span class="font-normal text-white/55">— HR lead</span></figcaption>
+          </figure>
+          <figure class="glass flex flex-col p-7 md:p-8">
+            <blockquote class="flex-1 text-xl leading-relaxed">“My kids train tennis here three times a week. Coaches are patient and the court is well kept.”</blockquote>
+            <figcaption class="mt-6 text-sm font-semibold text-turf">Imran A. <span class="font-normal text-white/55">— parent</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container-x">
+        <div class="grain relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#493214,#D9AA52,#F3D28B,#493214)] bg-[length:300%_300%] animate-gradient p-8 text-center text-night md:p-14">
+          <p class="text-sm font-semibold uppercase tracking-[.2em]">Your next game starts here</p>
+          <h2 class="h-display mt-3 text-5xl md:text-7xl">Bring your team</h2>
+          <p class="mx-auto mt-4 max-w-xl">Choose cricket, football or tennis, check the available packages, and get in touch with the booking team to plan your visit.</p>
+          <a href="pricing.html" class="btn magnetic mt-8 bg-night text-white hover:shadow-glow">View Booking &amp; Pricing</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="{% static 'main.js' %}"></script>
+</body>
+</html>

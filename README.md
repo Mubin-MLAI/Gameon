@@ -17,6 +17,7 @@ Open `http://127.0.0.1:8000/` for customer booking. The Django admin at `/admin/
 ## Included workflows
 
 - Customer accounts, facility browsing, online booking, confirmation, and booking history. Customers can pay the configured advance or full booking total at checkout, then pay the full remaining balance or the next admin-configured installment online.
+- JSON authentication API at `/api/auth/` using Django's existing users and linked customer records: registration, login, refresh, logout, profile, and password change. Access tokens expire after 15 minutes; refresh tokens expire after one day, rotate on use, and are blacklisted after rotation or logout. Login is throttled (default 5 attempts per minute per client IP).
 - Razorpay checkout for an admin-configurable booking advance (percentage or fixed amount), with a 15-minute slot hold, signature-verified browser response, and captured-payment webhook reconciliation. Balance checkout orders are calculated server-side using the full outstanding balance unless an admin sets the exact next installment on the booking.
 - Booking confirmation through an in-app notification inbox, email, and SMS through MSG91 Flow templates.
 - Authenticated customer payment history and digital booking receipts with itemized payment records and a print / save-as-PDF action. Staff-recorded payments appear in the admin ledger and the customer's payment history.
@@ -28,7 +29,17 @@ Open `http://127.0.0.1:8000/` for customer booking. The Django admin at `/admin/
 
 ## Production notes
 
-This is a development-ready foundation, not a deployed production system. Before deployment, set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_DEBUG=0`; configure a production database, HTTPS, backups, and provider credentials as deployment environment variables. Never commit live credentials.
+This is a development-ready foundation, not a deployed production system. Before deployment, set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_DEBUG=0`; configure a production database, HTTPS, backups, and provider credentials as deployment environment variables. HTTPS redirect, HSTS, and secure session/CSRF cookies are enabled when `DJANGO_DEBUG=0`. Never commit live credentials.
+
+### Authentication API
+
+- `POST /api/auth/register/` accepts `name`, `mobile`, `email` (optional), `password`, and `password_confirm`. The mobile number remains the existing Django username; registration never accepts or assigns a role.
+- `POST /api/auth/login/` accepts `username` (the mobile number) and `password`, and returns access and refresh tokens. Send the access token as `Authorization: Bearer <access>`.
+- `POST /api/auth/token/refresh/` accepts `refresh` and returns a new access token and rotated refresh token. The previous refresh token is blacklisted. `POST /api/auth/logout/` requires a valid Bearer access token and the same user's `refresh` token. Logout and password changes revoke refresh sessions; already-issued access tokens remain valid until their 15-minute expiry.
+- `GET` and `PUT /api/auth/profile/` operate only on the authenticated user. PUT accepts `name` and `email`; identity and role fields are read-only. `POST /api/auth/change-password/` accepts `current_password`, `new_password`, and `new_password_confirm`, and blacklists that user's outstanding refresh tokens.
+- API errors use `{"status":"error","errors":...}`; successful responses use `{"status":"success","data":...}`. Login throttling can be adjusted with `JWT_LOGIN_RATE`; production should use a shared cache backend so throttles work across application workers.
+- The project has Django's `is_staff` and `is_superuser` flags rather than separate Admin and Staff roles. Profiles expose these as `staff` and `super_admin`; other users are `customer`. Existing staff pages retain their `is_staff` checks and the Django admin retains Django's permissions. Do not expose administrative data in new API views without an explicit staff/superuser permission.
+- Keep `JWT_SIGNING_KEY` (or `DJANGO_SECRET_KEY` when no separate JWT key is set) in deployment environment configuration, never in source control or frontend code. The current browser UI continues to use Django's CSRF-protected session authentication; the API does not put JWTs in cookies. For browser API clients, prefer short-lived in-memory access tokens and do not store refresh/access tokens in `localStorage`; a future HttpOnly-cookie design must add appropriate CSRF protection. Cross-origin API access is disabled unless exact origins are listed in `CORS_ALLOWED_ORIGINS`. Configure `CSRF_TRUSTED_ORIGINS` for the Django session-based browser forms.
 
 ### Payment and notification configuration
 

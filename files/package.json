@@ -1,0 +1,13 @@
+{
+  "name": "gameon-turf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GameOn sports turf website: HTML, Tailwind CLI, GSAP, Lenis",
+  "scripts": {
+    "dev": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch",
+    "build": "tailwindcss -i ./src/input.css -o ./dist/output.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { background: #171512; }
+  html.lenis, html.lenis body { height: auto; }
+  body { @apply bg-night text-white font-sans antialiased overflow-x-hidden; }
+  :focus-visible { outline: 2px solid #D9AA52; outline-offset: 3px; }
+  @media (pointer: fine) { body.has-cursor, body.has-cursor a, body.has-cursor button { cursor: none; } }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 md:px-8; }
+  .section { @apply relative py-20 md:py-28; }
+  .h-display { @apply font-display uppercase leading-[.9] tracking-wide; }
+  .glass { @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl; }
+  .btn { @apply relative inline-flex items-center justify-center overflow-hidden rounded-full px-7 py-3.5 font-semibold transition-shadow duration-300; }
+  .btn-primary { @apply bg-turf text-night hover:shadow-glow; }
+  .btn-ghost { @apply border border-white/25 text-white hover:border-turf hover:text-turf; }
+  article[id="cricket"]:target,
+  article[id="football"]:target,
+  article[id="tennis"]:target {
+    outline: 2px solid #D9AA52;
+    outline-offset: 4px;
+    box-shadow: 0 0 30px rgba(217,170,82,.4);
+    animation: package-highlight 1.2s ease-out 1;
+  }
+  .diag-top { clip-path: polygon(0 6vw, 100% 0, 100% 100%, 0 100%); }
+  .diag-bottom { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6vw), 0 100%); }
+  .grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .ripple-dot { position: absolute; border-radius: 9999px; background: rgba(255,255,255,.45); transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none; }
+  @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+  @keyframes package-highlight {
+    0% { box-shadow: 0 0 0 rgba(217,170,82,0); }
+    45% { box-shadow: 0 0 48px rgba(217,170,82,.65); }
+    100% { box-shadow: 0 0 30px rgba(217,170,82,.4); }
+  }
+  .ball { @apply absolute rounded-full will-change-transform; }
+  .ball-cricket { background: radial-gradient(circle at 30% 30%, #fff0c2, #a96927 70%); }
+  .ball-football { background: radial-gradient(circle at 30% 30%, #fff8e6, #bd9b60 70%); }
+  .ball-tennis { background: radial-gradient(circle at 30% 30%, #fff0c2, #c18b36 70%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

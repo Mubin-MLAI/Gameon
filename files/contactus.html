@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us | GameOn Sports Turf</title>
+  <meta name="description" content="Contact GameOn about questions, group bookings and events. Send a message through WhatsApp or get in touch with the team.">
+  <meta name="theme-color" content="#171512">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Contact Us | GameOn Sports Turf">
+  <meta property="og:description" content="Questions, group bookings or events? Send GameOn a message.">
+  <link rel="icon" href="{% static 'img/gameon-logo.jpeg' %}" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'output.css' %}">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="relative overflow-hidden bg-[radial-gradient(ellipse_at_70%_30%,#493214_0%,#171512_65%)] pb-16 pt-36 md:pb-20 md:pt-44">
+      <div class="container-x relative z-10">
+        <p class="mb-4 text-sm font-semibold uppercase tracking-[.25em] text-turf">We’re here to help</p>
+        <h1 class="h-display text-6xl md:text-8xl">Contact <span class="text-turf">Us</span></h1>
+        <p class="mt-6 max-w-2xl text-lg text-white/70">Questions, group bookings or events? Send a message.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Contact GameOn">
+      <div class="container-x grid gap-8 lg:grid-cols-[1.1fr_.9fr]">
+        <div class="rounded-3xl border border-white/10 bg-panel p-7 md:p-9">
+          <p class="text-sm font-semibold uppercase tracking-[.2em] text-turf">Send a message</p>
+          <h2 class="h-display mt-3 text-4xl md:text-5xl">How can we help?</h2>
+          <p class="mt-3 text-sm text-white/55">Required fields are marked with *. WhatsApp will open with your message ready for you to review and send.</p>
+
+          <form id="contact-form" data-whatsapp-form data-whatsapp-intro="Hi GameOn, I'd like to get in touch." class="mt-7 space-y-5">
+            <div>
+              <label for="contact-name" class="mb-2 block text-sm font-medium">Name <span class="text-turf" aria-hidden="true">*</span></label>
+              <input id="contact-name" name="Name" type="text" autocomplete="name" required class="w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-white focus:border-turf focus:outline-none">
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label for="contact-email" class="mb-2 block text-sm font-medium">Email <span class="text-turf" aria-hidden="true">*</span></label>
+                <input id="contact-email" name="Email" type="email" autocomplete="email" required class="w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-white focus:border-turf focus:outline-none">
+              </div>
+              <div>
+                <label for="contact-phone" class="mb-2 block text-sm font-medium">Phone <span class="text-white/45">(optional)</span></label>
+                <input id="contact-phone" name="Phone" type="tel" autocomplete="tel" class="w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-white focus:border-turf focus:outline-none">
+              </div>
+            </div>
+            <div>
+              <label for="contact-subject" class="mb-2 block text-sm font-medium">Subject <span class="text-turf" aria-hidden="true">*</span></label>
+              <input id="contact-subject" name="Subject" type="text" required class="w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-white focus:border-turf focus:outline-none">
+            </div>
+            <div>
+              <label for="contact-message" class="mb-2 block text-sm font-medium">Message <span class="text-turf" aria-hidden="true">*</span></label>
+              <textarea id="contact-message" name="Message" rows="5" required class="w-full rounded-xl border border-white/15 bg-night px-4 py-3 text-white focus:border-turf focus:outline-none"></textarea>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary magnetic">Send message</button>
+              <p data-form-status class="mt-3 text-sm text-turf" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+
+        <aside class="space-y-6">
+          <div class="rounded-3xl border border-turf/20 bg-panel p-7 md:p-9">
+            <p class="text-sm font-semibold uppercase tracking-[.2em] text-turf">Get in touch</p>
+            <h2 class="h-display mt-3 text-4xl md:text-5xl">Reach us</h2>
+            <dl class="mt-6 space-y-4 text-sm">
+              <div><dt class="font-semibold text-white">Phone</dt><dd class="mt-1 text-white/60">[add number]</dd></div>
+              <div><dt class="font-semibold text-white">WhatsApp</dt><dd class="mt-1"><a class="text-turf underline decoration-turf/40 underline-offset-4 hover:text-volt" href="https://wa.me/919573392748" target="_blank" rel="noopener noreferrer">+91 95733 92748</a></dd></div>
+              <div><dt class="font-semibold text-white">Email</dt><dd class="mt-1 text-white/60">[add email]</dd></div>
+              <div><dt class="font-semibold text-white">Address</dt><dd class="mt-1 text-white/60">[add turf address]</dd></div>
+              <div><dt class="font-semibold text-white">Hours</dt><dd class="mt-1 text-white/60">[add opening hours]</dd></div>
+              <div><dt class="font-semibold text-white">Instagram</dt><dd class="mt-1"><a class="text-turf underline decoration-turf/40 underline-offset-4 hover:text-volt" href="https://www.instagram.com/gameon.letsbegin/" target="_blank" rel="noopener noreferrer">Follow GameOn on Instagram</a></dd></div>
+            </dl>
+          </div>
+
+          <div class="flex min-h-56 flex-col items-center justify-center rounded-3xl border border-dashed border-white/20 bg-white/[.03] p-8 text-center">
+            <svg class="h-9 w-9 text-turf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <h2 class="mt-4 font-display text-2xl">Find GameOn</h2>
+            <p class="mt-2 max-w-sm text-sm text-white/55">Google Maps goes here once the address is added.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section bg-panel" aria-labelledby="questions-heading">
+      <div class="container-x">
+        <div class="max-w-2xl">
+          <p class="text-sm font-semibold uppercase tracking-[.2em] text-turf">A few quick answers</p>
+          <h2 id="questions-heading" class="h-display mt-3 text-5xl md:text-7xl">Questions</h2>
+        </div>
+        <div class="mt-8 grid gap-4 md:grid-cols-3">
+          <article class="glass p-6">
+            <h3 class="font-semibold">How do I book a slot?</h3>
+            <p class="mt-3 text-sm leading-relaxed text-white/60">Fill in the form on the <a href="pricing.html#booking" class="text-turf underline underline-offset-4">Booking page</a>. It opens WhatsApp with your details.</p>
+          </article>
+          <article class="glass p-6">
+            <h3 class="font-semibold">Can I book for a group or event?</h3>
+            <p class="mt-3 text-sm leading-relaxed text-white/60">Yes. Add the group size in the booking form, or message us.</p>
+          </article>
+          <article class="glass p-6">
+            <h3 class="font-semibold">Which sports can I play?</h3>
+            <p class="mt-3 text-sm leading-relaxed text-white/60">Cricket, football and tennis.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="booking" class="section">
+      <div class="container-x">
+        <div class="grain relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#493214,#D9AA52,#F3D28B,#493214)] bg-[length:300%_300%] animate-gradient p-8 text-center text-night md:p-14">
+          <p class="text-sm font-semibold uppercase tracking-[.2em]">Have a game in mind?</p>
+          <h2 class="h-display mt-3 text-5xl md:text-7xl">Game on.</h2>
+          <p class="mx-auto mt-4 max-w-xl">Choose your sport and tell us what you need. We’ll help you with the next steps.</p>
+          <a href="pricing.html#booking" class="btn magnetic mt-8 bg-night text-white hover:shadow-glow">Book Now</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="{% static 'main.js' %}"></script>
+  <script src="{% static 'whatsapp-form.js' %}"></script>
+</body>
+</html>
