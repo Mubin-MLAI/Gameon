@@ -1,0 +1,132 @@
+:root {
+  --ink: #171512;
+  --forest: #2b2118;
+  --lime: #d9aa52;
+  --paper: #f5f0e7;
+  --white: #fffdf8;
+  --muted: #766e62;
+  --line: #ded4c5;
+  --orange: #b8793e;
+  --red: #a84735;
+}
+
+.brand-logo {
+  display: block;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgb(217 170 82 / 35%);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.brand-small .brand-logo {
+  width: 42px;
+  height: 42px;
+}
+
+.button-lime:hover {
+  background: #c8953e;
+}
+
+.button-quiet {
+  border-color: rgb(217 170 82 / 45%);
+}
+
+.button-outline {
+  border-color: #b99c6b;
+}
+
+.section-note .open-indicator {
+  background: #b8793e;
+}
+
+.empty-state {
+  border-color: #c5a873;
+}
+
+.academy-band {
+  background: #e9dfcf;
+}
+
+.academy-band h2 em {
+  color: #79551f;
+}
+
+.academy-band > p {
+  color: #665a49;
+}
+
+.status-pill,
+.source-tag {
+  background: #f2e7d4;
+  color: #624718;
+}
+
+.form-shell,
+.quick-actions {
+  background: #eee5d8;
+}
+
+.field-row input:focus,
+.field-row select:focus,
+.field-row textarea:focus,
+.date-filter input:focus {
+  border-color: #9c7131;
+  box-shadow: 0 0 0 2px rgb(217 170 82 / 24%);
+}
+
+.confirmation .eyebrow {
+  color: #79551f;
+}
+
+.event-time {
+  color: #79551f;
+}
+
+.quick-actions > a span {
+  color: #8a7047;
+}
+
+.metric-highlight > span,
+.metric-highlight small,
+.report-net span,
+.report-net small {
+  color: #624718;
+}
+
+.dashboard-heading h1 {
+  border-color: #b8793e;
+}
+
+.quick-actions > a:not(.button) {
+  border-color: #d7c7ad;
+}
+
+.slot-selected,
+.slot-button:hover {
+  background: #f1dfbd;
+  border-color: #79551f;
+}
+
+.slot-unavailable {
+  background: #ebe6de;
+  color: #827c73;
+  border-color: #d8d0c4;
+}
+
+.payment-choice select:focus {
+  border-color: #9c7131;
+  outline-color: rgb(217 170 82 / 48%);
+}
+
+.payment-record-type {
+  background: #f2e7d4;
+  color: #624718;
+}
+
+@media (max-width: 760px) {
+  .brand-logo {
+    width: 50px;
+    height: 50px;
+  }
+}

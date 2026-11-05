@@ -4,6 +4,7 @@
 <title>Game On – Let’s Begin | Under Construction</title>
 <meta name="description" content="Game On is getting the turf ready. Our cricket, football and tennis website is coming soon.">
 <meta property="og:title" content="Game On – Let’s Begin"><meta property="og:description" content="Under construction. Cricket, football and tennis, coming soon.">
+<link rel="icon" href="/static/img/gameon-logo.jpeg" type="image/jpeg">
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;700&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1d1b18;--gold:#f3cf6a;--gold2:#d9a520;--text:#f6efdd;--muted:#b5aa90;--grad:linear-gradient(110deg,#a8740f,#f8dc84,#d9a520,#f8dc84,#a8740f);color-scheme:dark}
@@ -14,7 +15,8 @@ main{flex:1;display:grid;place-items:center;text-align:center;padding:40px 22px}
 .ball{width:76px;height:76px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe9a8,#d9a520 55%,#8a5f0c);box-shadow:inset -8px -10px 18px #0006,0 0 40px #d9a52055;animation:b 1.3s cubic-bezier(.3,0,.7,1) infinite alternate}
 .sh{width:70px;height:10px;margin:0 auto 34px;border-radius:50%;background:#000a;filter:blur(4px);animation:s 1.3s cubic-bezier(.3,0,.7,1) infinite alternate}
 @keyframes b{from{transform:translateY(-46px)}to{transform:translateY(0)}}@keyframes s{from{transform:scale(.5);opacity:.4}to{transform:scale(1);opacity:1}}
-.logo{font:700 clamp(3.4rem,13vw,8rem)/.95 'Josefin Sans','Trebuchet MS',sans-serif;margin:0;background:var(--grad);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 7s linear infinite}
+.logo{margin:0}
+.logo img{display:block;width:min(68vw,280px);height:auto;margin:auto;border-radius:18px}
 @keyframes sh{to{background-position:-220% 0}}
 .tag{font:500 1rem 'Josefin Sans',sans-serif;letter-spacing:.35em;color:var(--gold);margin:14px 0 30px}
 h2{font:700 clamp(1.5rem,4vw,2.2rem)/1.2 'Josefin Sans',sans-serif;margin:0 0 12px}
@@ -30,7 +32,7 @@ footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 22px 24px}
 <div class="tape" aria-hidden="true"></div>
 <main><div>
 <div class="ball" aria-hidden="true"></div><div class="sh" aria-hidden="true"></div>
-<h1 class="logo">GAME ON</h1>
+<h1 class="logo"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let’s Begin"></h1>
 <div class="tag">LET’S BEGIN</div>
 <h2>We’re getting the turf ready.</h2>
 <p>Our new website is under construction. Soon you’ll be able to see the turf and book your slot for cricket, football and tennis.</p>

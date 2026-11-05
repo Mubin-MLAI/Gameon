@@ -10,7 +10,7 @@
   const navbar = `
   <header id="nav" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
     <nav class="container-x flex h-20 items-center justify-between" aria-label="Main">
-      <a href="/" class="flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-16 w-16 rounded-full object-cover"></a>
+      <a href="/" class="flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-16 w-16 rounded-xl object-cover"></a>
       <ul class="hidden items-center gap-8 lg:flex">
         ${links.map(([h, t]) => `<li><a href="${h}" class="text-sm font-medium transition-colors hover:text-turf ${h === here ? 'text-turf' : 'text-white/80'}">${t}</a></li>`).join('')}
       </ul>
@@ -30,7 +30,7 @@
   <footer class="relative border-t border-white/10 bg-panel pt-16 pb-8">
     <div class="container-x grid gap-10 md:grid-cols-4">
       <div class="md:col-span-2">
-        <a href="/" class="inline-flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-28 w-28 rounded-full object-cover"></a>
+        <a href="/" class="inline-flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-24 w-24 rounded-2xl object-cover"></a>
         <p class="mt-4 max-w-sm text-white/60">Floodlit cricket, football and tennis turf. Book a slot, bring your team, play hard.</p>
         <form id="newsletter" class="mt-6 flex max-w-sm gap-2">
           <label for="nl-email" class="sr-only">Email address</label>
@@ -58,7 +58,7 @@
   <div id="preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-night">
     <div id="pl-ball" class="ball-cricket h-10 w-10 rounded-full"></div>
     <div id="pl-shadow" class="mt-2 h-1.5 w-10 rounded-full bg-turf/40 blur-sm"></div>
-    <img id="pl-logo" src="/static/img/gameon-logo.jpeg" alt="" class="mt-8 h-48 w-48 rounded-full object-cover opacity-0">
+    <img id="pl-logo" src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's Begin" class="mt-8 h-48 w-48 rounded-2xl object-cover opacity-0">
   </div>
   <div id="sweep" class="pointer-events-none fixed inset-0 z-[90] -translate-x-full bg-turf"></div>
   <div id="progress" class="fixed left-0 top-0 z-[80] h-1 w-full origin-left scale-x-0 bg-turf shadow-glow"></div>

@@ -4,18 +4,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12231f">
+  <meta name="theme-color" content="#171512">
   <title>{% block title %}GameOn{% endblock %} · GameOn</title>
+  <link rel="icon" href="{% static 'img/gameon-logo.jpeg' %}" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'core/site.css' %}">
   <link rel="stylesheet" href="{% static 'core/mobile-nav.css' %}">
   {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'core/brand.css' %}">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{% url 'home' %}" aria-label="GameOn home"><span class="brand-mark">G</span><span>GAME<span class="brand-accent">ON</span><small>SPORTS & ACADEMY</small></span></a>
+    <a class="brand" href="{% url 'home' %}" aria-label="GameOn home"><img class="brand-logo" src="{% static 'img/gameon-logo.jpeg' %}" alt="GameOn — Let's Begin"></a>
     <nav class="main-nav" aria-label="Main navigation">
       <a href="{% url 'home' %}">Facilities</a>
       {% if user.is_authenticated and not user.is_staff %}<a href="{% url 'booking_history' %}">My bookings</a>{% endif %}
@@ -35,7 +37,7 @@
   </header>
   {% if messages %}<div class="message-stack">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
   <main>{% block content %}{% endblock %}</main>
-  <footer class="site-footer"><a class="brand brand-small" href="{% url 'home' %}"><span class="brand-mark">G</span><span>GAME<span class="brand-accent">ON</span></span></a><span>Built for the next game.</span><a href="{% url 'admin:index' %}">Staff sign-in</a></footer>
+  <footer class="site-footer"><a class="brand brand-small" href="{% url 'home' %}" aria-label="GameOn home"><img class="brand-logo" src="{% static 'img/gameon-logo.jpeg' %}" alt="GameOn — Let's Begin"></a><span>Built for the next game.</span><a href="{% url 'admin:index' %}">Staff sign-in</a></footer>
   {% block scripts %}{% endblock %}
 </body>
 </html>

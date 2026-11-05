@@ -34,6 +34,9 @@ class LandingPageTests(TestCase):
 		response = self.client.get(reverse("home"))
 
 		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, "/static/img/gameon-logo.jpeg")
+		self.assertContains(response, "/static/core/brand.css")
+		self.assertIsNotNone(finders.find("core/brand.css"))
 
 	def test_landing_pages_load_with_static_assets(self):
 		pages = (
