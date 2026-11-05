@@ -10,7 +10,7 @@
   const navbar = `
   <header id="nav" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
     <nav class="container-x flex h-20 items-center justify-between" aria-label="Main">
-      <a href="/" class="flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-16 w-16 rounded-xl object-cover"></a>
+      <a href="/" class="flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-16 w-16 rounded-full object-cover"></a>
       <ul class="hidden items-center gap-8 lg:flex">
         ${links.map(([h, t]) => `<li><a href="${h}" class="text-sm font-medium transition-colors hover:text-turf ${h === here ? 'text-turf' : 'text-white/80'}">${t}</a></li>`).join('')}
       </ul>
@@ -30,7 +30,7 @@
   <footer class="relative border-t border-white/10 bg-panel pt-16 pb-8">
     <div class="container-x grid gap-10 md:grid-cols-4">
       <div class="md:col-span-2">
-        <a href="/" class="inline-flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-24 w-24 rounded-2xl object-cover"></a>
+        <a href="/" class="inline-flex items-center" aria-label="GameOn home"><img src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's begin" class="h-24 w-24 rounded-full object-cover"></a>
         <p class="mt-4 max-w-sm text-white/60">Floodlit cricket, football and tennis turf. Book a slot, bring your team, play hard.</p>
         <form id="newsletter" class="mt-6 flex max-w-sm gap-2">
           <label for="nl-email" class="sr-only">Email address</label>
@@ -49,6 +49,10 @@
 
   const extras = `
   <style>
+    @media (max-width: 1023px) {
+      #nav{background:rgba(57,46,31,.54);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+      #mobile-menu{background:rgba(57,46,31,.46);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+    }
     #back-to-top{position:fixed;right:1.25rem;bottom:5.75rem;z-index:49;display:grid;width:3.25rem;height:3.25rem;place-items:center;border:1px solid rgba(217,170,82,.55);border-radius:50%;background:rgba(23,21,18,.92);color:#e8bd68;box-shadow:0 6px 20px rgba(0,0,0,.35);backdrop-filter:blur(10px);cursor:pointer;transition:transform .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
     #back-to-top:hover{transform:translateY(-3px);border-color:#e8bd68;background:#d9aa52;color:#171512;box-shadow:0 0 24px rgba(217,170,82,.32)}
     #back-to-top:focus-visible{outline:2px solid #e8bd68;outline-offset:4px}
@@ -58,7 +62,7 @@
   <div id="preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-night">
     <div id="pl-ball" class="ball-cricket h-10 w-10 rounded-full"></div>
     <div id="pl-shadow" class="mt-2 h-1.5 w-10 rounded-full bg-turf/40 blur-sm"></div>
-    <img id="pl-logo" src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's Begin" class="mt-8 h-48 w-48 rounded-2xl object-cover opacity-0">
+    <img id="pl-logo" src="/static/img/gameon-logo.jpeg" alt="GameOn — Let's Begin" class="mt-8 h-48 w-48 rounded-full object-cover opacity-0">
   </div>
   <div id="sweep" class="pointer-events-none fixed inset-0 z-[90] -translate-x-full bg-turf"></div>
   <div id="progress" class="fixed left-0 top-0 z-[80] h-1 w-full origin-left scale-x-0 bg-turf shadow-glow"></div>

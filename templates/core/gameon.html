@@ -16,7 +16,7 @@ main{flex:1;display:grid;place-items:center;text-align:center;padding:40px 22px}
 .sh{width:70px;height:10px;margin:0 auto 34px;border-radius:50%;background:#000a;filter:blur(4px);animation:s 1.3s cubic-bezier(.3,0,.7,1) infinite alternate}
 @keyframes b{from{transform:translateY(-46px)}to{transform:translateY(0)}}@keyframes s{from{transform:scale(.5);opacity:.4}to{transform:scale(1);opacity:1}}
 .logo{margin:0}
-.logo img{display:block;width:min(68vw,280px);height:auto;margin:auto;border-radius:18px}
+.logo img{display:block;width:min(68vw,280px);aspect-ratio:1;margin:auto;border-radius:50%;object-fit:cover}
 @keyframes sh{to{background-position:-220% 0}}
 .tag{font:500 1rem 'Josefin Sans',sans-serif;letter-spacing:.35em;color:var(--gold);margin:14px 0 30px}
 h2{font:700 clamp(1.5rem,4vw,2.2rem)/1.2 'Josefin Sans',sans-serif;margin:0 0 12px}

@@ -1,10 +1,16 @@
 @media (max-width: 640px) {
   .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     height: auto;
     min-height: 64px;
     padding: 12px 16px 0;
     gap: 0 10px;
     flex-wrap: wrap;
+    background: rgb(23 21 18 / 78%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 
   .brand {

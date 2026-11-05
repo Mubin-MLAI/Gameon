@@ -15,7 +15,7 @@
   width: 58px;
   height: 58px;
   border: 1px solid rgb(217 170 82 / 35%);
-  border-radius: 12px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
