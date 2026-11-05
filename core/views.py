@@ -128,8 +128,8 @@ def home(request):
     customer = get_customer_for_user(request.user) if request.user.is_authenticated else None
     if customer:
         upcoming = customer.bookings.filter(status=Booking.Status.CONFIRMED, start_at__gte=timezone.now())[:3]
-    return render(request, "core/home.html", {"facilities": facilities, "upcoming": upcoming})
-    # return render(request, "core/gameon.html", {"facilities": facilities, "upcoming": upcoming})
+    # return render(request, "core/home.html", {"facilities": facilities, "upcoming": upcoming})
+    return render(request, "core/gameon.html", {"facilities": facilities, "upcoming": upcoming})
 
 
 def register(request):
