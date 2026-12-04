@@ -21,6 +21,7 @@ def create_booking(
     duration_minutes,
     customer_name,
     customer_mobile,
+    sport="",
     customer_email="",
     source=Booking.Source.ONLINE,
     advance_paid=Decimal("0.00"),
@@ -33,6 +34,9 @@ def create_booking(
     created_by=None,
 ):
     facility = Facility.objects.select_for_update().get(pk=facility_id, is_active=True)
+    selected_sport = sport or facility.sport
+    if selected_sport not in facility.booking_sports:
+        raise ValueError("Choose a sport available at this ground.")
     if duration_minutes < facility.min_duration_minutes or duration_minutes > facility.max_duration_minutes:
         raise ValueError("Duration is outside this facility's booking limits.")
 
@@ -40,21 +44,25 @@ def create_booking(
     if start_at.date() != end_at.date() or start_at.time() < facility.opening_time or end_at.time() > facility.closing_time:
         raise ValueError("The requested time is outside this facility's operating hours.")
 
-    overlaps = Booking.objects.filter(
+    overlapping_booking = Booking.objects.filter(
         facility=facility,
         start_at__lt=end_at,
         end_at__gt=start_at,
     ).filter(
         Q(status=Booking.Status.CONFIRMED)
         | Q(status=Booking.Status.PENDING_PAYMENT, payment_expires_at__gt=timezone.now())
-    ).exists()
+    ).first()
     blocked = MaintenanceBlock.objects.filter(
         facility=facility,
         start_at__lt=end_at,
         end_at__gt=start_at,
     ).exists()
-    if overlaps or blocked:
-        raise BookingConflict("That time is no longer available.")
+    if overlapping_booking:
+        raise BookingConflict(
+            f"That time is blocked by a {overlapping_booking.get_sport_display()} booking."
+        )
+    if blocked:
+        raise BookingConflict("That time is unavailable due to a ground block.")
 
     booking_value = facility.hourly_rate * Decimal(duration_minutes) / Decimal(60)
     if advance_paid < 0 or advance_paid > booking_value:
@@ -70,6 +78,7 @@ def create_booking(
     booking = Booking.objects.create(
         customer=customer,
         facility=facility,
+        sport=selected_sport,
         start_at=start_at,
         end_at=end_at,
         source=source,

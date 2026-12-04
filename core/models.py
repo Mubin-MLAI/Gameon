@@ -23,6 +23,11 @@ class Customer(models.Model):
 
 class Facility(models.Model):
 	class Sport(models.TextChoices):
+		FOOTBALL_6V6 = "football_6v6", "Football (6v6)"
+		BOX_CRICKET_10V10 = "box_cricket_10v10", "Box Cricket (10v10)"
+		FOOTBALL_9V9 = "football_9v9", "Football (9v9)"
+		MINI_BOX_CRICKET_1 = "mini_box_cricket_1", "Mini Box Cricket (1)"
+		NETS_3 = "nets_3", "Nets (3)"
 		FOOTBALL = "football", "Football"
 		CRICKET = "cricket", "Cricket"
 		NETS = "nets", "Cricket nets"
@@ -30,6 +35,7 @@ class Facility(models.Model):
 
 	name = models.CharField(max_length=120)
 	sport = models.CharField(max_length=20, choices=Sport.choices)
+	available_sports = models.JSONField(default=list, blank=True)
 	description = models.TextField(blank=True)
 	hourly_rate = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
 	opening_time = models.TimeField(default="05:00")
@@ -43,6 +49,25 @@ class Facility(models.Model):
 
 	def __str__(self):
 		return self.name
+
+	@property
+	def booking_sports(self):
+		return self.available_sports or [self.sport]
+
+	@property
+	def available_sport_labels(self):
+		labels = dict(self.Sport.choices)
+		return [labels[sport] for sport in self.booking_sports if sport in labels]
+
+	@property
+	def sport_css_class(self):
+		return {
+			self.Sport.FOOTBALL_6V6: "football",
+			self.Sport.FOOTBALL_9V9: "football",
+			self.Sport.BOX_CRICKET_10V10: "cricket",
+			self.Sport.MINI_BOX_CRICKET_1: "cricket",
+			self.Sport.NETS_3: "nets",
+		}.get(self.sport, self.sport)
 
 
 class AdvancePaymentSetting(models.Model):
@@ -127,10 +152,13 @@ class Booking(models.Model):
 	booking_id = models.CharField(max_length=12, unique=True, editable=False)
 	customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name="bookings")
 	facility = models.ForeignKey(Facility, on_delete=models.PROTECT, related_name="bookings")
+	sport = models.CharField(max_length=20, choices=Facility.Sport.choices, blank=True)
 	start_at = models.DateTimeField()
 	end_at = models.DateTimeField()
 	source = models.CharField(max_length=10, choices=Source.choices)
 	status = models.CharField(max_length=20, choices=Status.choices, default=Status.CONFIRMED)
+	cancelled_at = models.DateTimeField(null=True, blank=True)
+	refund_eligible = models.BooleanField(default=False)
 	total_amount = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
 	advance_required = models.DecimalField(max_digits=9, decimal_places=2, default=0, validators=[MinValueValidator(0)])
 	advance_paid = models.DecimalField(max_digits=9, decimal_places=2, default=0, validators=[MinValueValidator(0)])
@@ -155,6 +183,8 @@ class Booking(models.Model):
 		indexes = [models.Index(fields=["facility", "status", "start_at", "end_at"])]
 
 	def save(self, *args, **kwargs):
+		if not self.sport and self.facility_id:
+			self.sport = self.facility.sport
 		if not self.booking_id:
 			import uuid
 
@@ -241,6 +271,38 @@ class Payment(models.Model):
 
 	class Meta:
 		ordering = ["-received_at"]
+
+
+class BookingRefund(models.Model):
+	class Status(models.TextChoices):
+		PENDING = "pending", "Pending"
+		PROCESSED = "processed", "Processed"
+		FAILED = "failed", "Failed"
+
+	booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="refunds")
+	original_payment = models.OneToOneField(Payment, on_delete=models.PROTECT, related_name="refund_request")
+	amount = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+	method = models.CharField(max_length=10, choices=Booking.PaymentMethod.choices)
+	status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+	gateway_refund_id = models.CharField(max_length=64, blank=True)
+	reference = models.CharField(max_length=100, blank=True)
+	failure_reason = models.TextField(blank=True)
+	ledger_payment = models.OneToOneField(
+		Payment,
+		null=True,
+		blank=True,
+		on_delete=models.PROTECT,
+		related_name="refund_record",
+	)
+	created_at = models.DateTimeField(auto_now_add=True)
+	processed_at = models.DateTimeField(null=True, blank=True)
+	processed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+
+	class Meta:
+		ordering = ["-created_at"]
+
+	def __str__(self):
+		return f"Refund for {self.booking.booking_id} · ₹{self.amount}"
 
 
 class Expense(models.Model):

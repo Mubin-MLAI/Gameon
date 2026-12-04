@@ -12,14 +12,20 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         samples = [
-            ("Football Arena", Facility.Sport.FOOTBALL, Decimal("3000.00"), "A full-size, floodlit pitch for your next match."),
-            ("Cricket Ground", Facility.Sport.CRICKET, Decimal("2500.00"), "A versatile ground for practice and match days."),
-            ("Cricket Nets", Facility.Sport.NETS, Decimal("800.00"), "Focused net sessions for every level of batter."),
+            ("Football (6v6)", Facility.Sport.FOOTBALL_6V6, [Facility.Sport.FOOTBALL_6V6], Decimal("3000.00"), "A full-size, floodlit pitch for your next match."),
+            ("Box Cricket (10v10) & Football (9v9)", Facility.Sport.BOX_CRICKET_10V10, [Facility.Sport.BOX_CRICKET_10V10, Facility.Sport.FOOTBALL_9V9], Decimal("2500.00"), "A versatile ground for practice and match days."),
+            ("Mini Box Cricket (1) and Nets (3)", Facility.Sport.MINI_BOX_CRICKET_1, [Facility.Sport.MINI_BOX_CRICKET_1, Facility.Sport.NETS_3], Decimal("800.00"), "Focused net sessions for every level of batter."),
         ]
-        for name, sport, hourly_rate, description in samples:
+        for name, sport, available_sports, hourly_rate, description in samples:
             Facility.objects.update_or_create(
                 name=name,
-                defaults={"sport": sport, "hourly_rate": hourly_rate, "description": description, "is_active": True},
+                defaults={
+                    "sport": sport,
+                    "available_sports": available_sports,
+                    "hourly_rate": hourly_rate,
+                    "description": description,
+                    "is_active": True,
+                },
             )
 
         demo_bookings = [
@@ -27,7 +33,8 @@ class Command(BaseCommand):
                 "mobile": "0000000101",
                 "name": "Demo Customer - Alex Morgan",
                 "email": "alex.morgan@example.invalid",
-                "facility": "Football Arena",
+                "facility": "Football (6v6)",
+                "sport": Facility.Sport.FOOTBALL_6V6,
                 "day_offset": 1,
                 "start_hour": 10,
                 "source": Booking.Source.OFFLINE,
@@ -38,7 +45,8 @@ class Command(BaseCommand):
                 "mobile": "0000000102",
                 "name": "Demo Customer - Jamie Patel",
                 "email": "jamie.patel@example.invalid",
-                "facility": "Cricket Ground",
+                "facility": "Box Cricket (10v10) & Football (9v9)",
+                "sport": Facility.Sport.BOX_CRICKET_10V10,
                 "day_offset": 2,
                 "start_hour": 14,
                 "source": Booking.Source.ONLINE,
@@ -49,7 +57,8 @@ class Command(BaseCommand):
                 "mobile": "0000000103",
                 "name": "Demo Customer - Taylor Singh",
                 "email": "taylor.singh@example.invalid",
-                "facility": "Cricket Nets",
+                "facility": "Mini Box Cricket (1) and Nets (3)",
+                "sport": Facility.Sport.NETS_3,
                 "day_offset": 3,
                 "start_hour": 18,
                 "source": Booking.Source.OFFLINE,
@@ -85,6 +94,7 @@ class Command(BaseCommand):
                     start_at=start_at,
                     defaults={
                         "end_at": start_at + timedelta(hours=1),
+                        "sport": sample["sport"],
                         "source": sample["source"],
                         "status": Booking.Status.CONFIRMED,
                         "total_amount": facility.hourly_rate,

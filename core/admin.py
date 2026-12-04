@@ -1,13 +1,41 @@
 from django.contrib import admin
+from django import forms
+from django.contrib import messages
+from django.db import transaction
+from django.utils import timezone
 
 # Register your models here.
-from .models import AdvancePaymentSetting, AcademyBatch, Attendance, AuditLog, Booking, BookingNotification, Customer, Expense, Facility, MaintenanceBlock, Payment, Student
+from .cancellation_services import CancellationError, cancel_booking_record, record_completed_refund
+from .forms import BookingRefundAdminForm
+from .models import AdvancePaymentSetting, AcademyBatch, Attendance, AuditLog, Booking, BookingNotification, BookingRefund, Customer, Expense, Facility, MaintenanceBlock, Payment, Student
+
+class FacilityAdminForm(forms.ModelForm):
+	available_sports = forms.MultipleChoiceField(
+		choices=Facility.Sport.choices,
+		widget=forms.CheckboxSelectMultiple,
+	)
+
+	class Meta:
+		model = Facility
+		fields = "__all__"
+
+	def clean_available_sports(self):
+		sports = self.cleaned_data["available_sports"]
+		if not sports:
+			raise forms.ValidationError("Select at least one sport for this ground.")
+		return sports
+
 
 @admin.register(Facility)
 class FacilityAdmin(admin.ModelAdmin):
-	list_display = ["name", "sport", "hourly_rate", "opening_time", "closing_time", "is_active"]
+	form = FacilityAdminForm
+	list_display = ["name", "get_available_sports_display", "hourly_rate", "opening_time", "closing_time", "is_active"]
 	list_filter = ["sport", "is_active"]
 	search_fields = ["name"]
+
+	def get_available_sports_display(self, obj):
+		return ", ".join(obj.available_sport_labels)
+	get_available_sports_display.short_description = "Available sports"
 
 class PaymentInline(admin.TabularInline):
 	model = Payment
@@ -22,14 +50,15 @@ class PaymentInline(admin.TabularInline):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-	list_display = ["booking_id", "customer", "facility", "start_at", "source", "status", "total_amount", "advance_paid", "balance_due", "next_payment_amount", "payment_method"]
-	list_filter = ["source", "status", "facility", "start_at"]
+	list_display = ["booking_id", "customer", "facility", "sport", "start_at", "source", "status", "total_amount", "advance_paid", "balance_due", "next_payment_amount", "payment_method"]
+	list_filter = ["source", "status", "facility", "sport", "start_at"]
 	search_fields = ["booking_id", "customer__name", "customer__mobile", "facility__name", "payment_reference"]
 	ordering = ["-created_at"]
 	date_hierarchy = "start_at"
 	list_per_page = 50
 	readonly_fields = ["booking_id", "created_at", "balance_due"]
 	inlines = [PaymentInline]
+	actions = ["cancel_selected_bookings"]
 
 	def has_add_permission(self, request):
 		return False
@@ -42,6 +71,50 @@ class BookingAdmin(admin.ModelAdmin):
 			field.name for field in self.model._meta.fields
 			if field.name != "next_payment_amount"
 		] + ["balance_due"]
+
+	@admin.action(description="Cancel selected future bookings")
+	def cancel_selected_bookings(self, request, queryset):
+		cancelled = 0
+		for booking in queryset:
+			try:
+				outcome = cancel_booking_record(booking_id=booking.booking_id, cancelled_by=request.user)
+			except CancellationError as error:
+				self.message_user(request, f"{booking.booking_id}: {error}", level=messages.ERROR)
+				continue
+			cancelled += 1
+			if outcome.refund_eligible:
+				if not outcome.refundable_amount:
+					self.message_user(
+						request,
+						f"{booking.booking_id} cancelled; no payment has been received.",
+						level=messages.SUCCESS,
+					)
+				elif outcome.online_refund_failed or outcome.online_refund_attention:
+					self.message_user(
+						request,
+						f"{booking.booking_id} cancelled; an online refund needs attention in Booking refunds.",
+						level=messages.WARNING,
+					)
+				elif outcome.offline_refund_pending:
+					self.message_user(
+						request,
+						f"{booking.booking_id} cancelled; manually process its pending refund in Booking refunds.",
+						level=messages.WARNING,
+					)
+				else:
+					self.message_user(
+						request,
+						f"{booking.booking_id} cancelled; refund processing has started.",
+						level=messages.SUCCESS,
+					)
+			else:
+				self.message_user(
+					request,
+					f"{booking.booking_id} cancelled; it is within the non-refundable period.",
+					level=messages.WARNING,
+				)
+		if not cancelled:
+			self.message_user(request, "No bookings were cancelled.", level=messages.WARNING)
 
 
 @admin.register(AdvancePaymentSetting)
@@ -77,6 +150,50 @@ class PaymentAdmin(admin.ModelAdmin):
 	list_filter = ["direction", "purpose", "method", "received_at"]
 	search_fields = ["booking__booking_id", "customer__name", "customer__mobile", "reference", "recorded_by__username"]
 	readonly_fields = ["received_at"]
+
+
+@admin.register(BookingRefund)
+class BookingRefundAdmin(admin.ModelAdmin):
+	form = BookingRefundAdminForm
+	list_display = ["booking", "original_payment", "amount", "method", "status", "created_at", "processed_at"]
+	list_filter = ["status", "method", "created_at"]
+	search_fields = ["booking__booking_id", "booking__customer__name", "reference", "gateway_refund_id"]
+	readonly_fields = [
+		"booking",
+		"original_payment",
+		"amount",
+		"method",
+		"gateway_refund_id",
+		"ledger_payment",
+		"created_at",
+		"processed_at",
+		"processed_by",
+	]
+
+	def has_add_permission(self, request):
+		return False
+
+	def has_delete_permission(self, request, obj=None):
+		return False
+
+	def get_readonly_fields(self, request, obj=None):
+		if obj and obj.status == BookingRefund.Status.PROCESSED:
+			return [field.name for field in self.model._meta.fields]
+		return self.readonly_fields
+
+	def save_model(self, request, obj, form, change):
+		previous_status = (
+			BookingRefund.objects.get(pk=obj.pk).status
+			if change
+			else None
+		)
+		with transaction.atomic():
+			if obj.status == BookingRefund.Status.PROCESSED and previous_status != BookingRefund.Status.PROCESSED:
+				obj.processed_at = timezone.now()
+				obj.processed_by = request.user
+			super().save_model(request, obj, form, change)
+			if obj.status == BookingRefund.Status.PROCESSED:
+				record_completed_refund(obj, processed_by=request.user)
 
 
 @admin.register(BookingNotification)

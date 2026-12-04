@@ -20,6 +20,11 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .booking_services import BookingConflict, create_booking, create_maintenance_block
+from .cancellation_services import (
+    CancellationError,
+    cancel_booking_record,
+    record_gateway_refund_event,
+)
 from .customer_services import get_or_link_customer_for_user
 from .forms import (
     AttendanceForm,
@@ -193,6 +198,7 @@ def book_facility(request):
                 duration_minutes=form.cleaned_data["duration_minutes"],
                 customer_name=customer.name,
                 customer_mobile=customer.mobile,
+                sport=form.cleaned_data["sport"],
                 customer_email=customer.email,
                 source=Booking.Source.ONLINE,
                 status=Booking.Status.PENDING_PAYMENT if advance_required else Booking.Status.CONFIRMED,
@@ -224,8 +230,15 @@ def booking_confirmation(request, booking_id):
 @login_required
 def booking_history(request):
     customer = get_customer_for_user(request.user)
-    bookings = customer.bookings.select_related("facility").all() if customer else Booking.objects.none()
-    return render(request, "core/booking_history.html", {"bookings": bookings})
+    bookings = (
+        customer.bookings.select_related("facility").prefetch_related("refunds").all()
+        if customer
+        else Booking.objects.none()
+    )
+    return render(request, "core/booking_history.html", {
+        "bookings": bookings,
+        "now": timezone.now(),
+    })
 
 
 @login_required
@@ -457,10 +470,40 @@ def razorpay_webhook(request):
         return JsonResponse({"error": "Invalid webhook payload."}, status=400)
 
     event = payload.get("event")
+    event_payload = payload.get("payload")
+    if event in {"refund.processed", "refund.failed"}:
+        refund_payload = event_payload.get("refund") if isinstance(event_payload, dict) else None
+        refund = refund_payload.get("entity") if isinstance(refund_payload, dict) else None
+        if not isinstance(refund, dict):
+            return JsonResponse({"error": "Missing refund details."}, status=400)
+        refund_id = refund.get("id")
+        payment_id = refund.get("payment_id")
+        amount_paise = refund.get("amount")
+        expected_status = "processed" if event == "refund.processed" else "failed"
+        if (
+            not isinstance(refund_id, str)
+            or not isinstance(payment_id, str)
+            or not isinstance(amount_paise, int)
+            or isinstance(amount_paise, bool)
+            or refund.get("currency") != "INR"
+            or refund.get("status") != expected_status
+        ):
+            return JsonResponse({"error": "Invalid refund details."}, status=400)
+        try:
+            refund_record = record_gateway_refund_event(
+                refund_id=refund_id,
+                payment_id=payment_id,
+                amount_paise=amount_paise,
+                status=expected_status,
+            )
+        except PaymentGatewayError as error:
+            logger.error("Ignoring invalid Razorpay refund webhook: %s", error)
+            return JsonResponse({"error": str(error)}, status=400)
+        return JsonResponse({"status": refund_record.status, "booking_id": refund_record.booking.booking_id})
+
     if event != "payment.captured":
         return JsonResponse({"status": "ignored", "event": event}, status=200)
 
-    event_payload = payload.get("payload")
     payment_payload = event_payload.get("payment") if isinstance(event_payload, dict) else None
     payment = payment_payload.get("entity") if isinstance(payment_payload, dict) else None
     if not isinstance(payment, dict):
@@ -519,19 +562,30 @@ def availability(request):
     while cursor + timedelta(minutes=duration_minutes) <= closing:
         start_at = timezone.make_aware(cursor)
         end_at = start_at + timedelta(minutes=duration_minutes)
-        occupied = start_at <= timezone.now() or Booking.objects.filter(
-            facility=facility,
-            start_at__lt=end_at,
-            end_at__gt=start_at,
-        ).filter(
-            Q(status=Booking.Status.CONFIRMED)
-            | Q(status=Booking.Status.PENDING_PAYMENT, payment_expires_at__gt=timezone.now())
-        ).exists() or MaintenanceBlock.objects.filter(
-            facility=facility,
-            start_at__lt=end_at,
-            end_at__gt=start_at,
-        ).exists()
-        slots.append({"start": cursor.strftime("%H:%M"), "available": not occupied})
+        now = timezone.now()
+        reason = "This time has already passed." if start_at <= now else ""
+        if not reason:
+            overlapping_booking = Booking.objects.filter(
+                facility=facility,
+                start_at__lt=end_at,
+                end_at__gt=start_at,
+            ).filter(
+                Q(status=Booking.Status.CONFIRMED)
+                | Q(status=Booking.Status.PENDING_PAYMENT, payment_expires_at__gt=now)
+            ).first()
+            if overlapping_booking:
+                reason = f"Blocked by {overlapping_booking.get_sport_display()} booking."
+            elif MaintenanceBlock.objects.filter(
+                facility=facility,
+                start_at__lt=end_at,
+                end_at__gt=start_at,
+            ).exists():
+                reason = "Ground unavailable."
+        slots.append({
+            "start": cursor.strftime("%H:%M"),
+            "available": not reason,
+            "reason": reason,
+        })
         cursor += timedelta(minutes=facility.min_duration_minutes)
     return JsonResponse({"slots": slots})
 
@@ -574,8 +628,11 @@ def staff_calendar(request):
     end_at = start_at + timedelta(days=1)
     return render(request, "core/calendar.html", {
         "selected_date": selected_date,
+        "now": timezone.now(),
         "facilities": Facility.objects.filter(is_active=True),
-        "bookings": Booking.objects.filter(start_at__lt=end_at, end_at__gt=start_at).select_related("facility", "customer"),
+        "bookings": Booking.objects.filter(start_at__lt=end_at, end_at__gt=start_at)
+        .select_related("facility", "customer")
+        .prefetch_related("refunds"),
         "blocks": MaintenanceBlock.objects.filter(start_at__lt=end_at, end_at__gt=start_at).select_related("facility"),
     })
 
@@ -592,6 +649,7 @@ def offline_booking(request):
                 duration_minutes=data["duration_minutes"],
                 customer_name=data["customer_name"],
                 customer_mobile=data["customer_mobile"],
+                sport=data["sport"],
                 customer_email=data["customer_email"],
                 source=Booking.Source.OFFLINE,
                 advance_paid=data["advance_paid"],
@@ -640,15 +698,45 @@ def release_block(request, block_id):
     return redirect("calendar")
 
 
-@staff_required
+@login_required
+@require_POST
 def cancel_booking(request, booking_id):
-    booking = get_object_or_404(Booking, booking_id=booking_id)
-    if request.method == "POST" and booking.status == Booking.Status.CONFIRMED:
-        booking.status = Booking.Status.CANCELLED
-        booking.save(update_fields=["status"])
-        AuditLog.objects.create(user=request.user, action="booking.cancelled", entity="booking", record_id=booking.booking_id, previous_value={"status": Booking.Status.CONFIRMED}, new_value={"status": Booking.Status.CANCELLED})
-        messages.success(request, f"Booking {booking.booking_id} cancelled.")
-    return redirect("calendar")
+    bookings = Booking.objects.all() if request.user.is_staff else Booking.objects.filter(customer__user=request.user)
+    booking = get_object_or_404(bookings, booking_id=booking_id)
+    try:
+        outcome = cancel_booking_record(booking_id=booking.booking_id, cancelled_by=request.user)
+    except CancellationError as error:
+        messages.error(request, str(error))
+    else:
+        if not outcome.refund_eligible:
+            messages.warning(
+                request,
+                "Booking cancelled. Cancellations made within 24 hours of the scheduled start are non-refundable.",
+            )
+        elif outcome.refundable_amount == 0:
+            messages.success(request, "Booking cancelled. No payment has been received, so no refund is due.")
+        else:
+            details = ["Booking cancelled; this cancellation is eligible for a refund."]
+            if outcome.online_refund_processed:
+                details.append(f"Razorpay refund processed: ₹{outcome.online_refund_processed:.2f}.")
+            online_refund_requested = outcome.online_refund_pending - outcome.online_refund_attention
+            if online_refund_requested:
+                details.append(f"Razorpay refund requested: ₹{online_refund_requested:.2f}.")
+            if outcome.online_refund_attention:
+                details.append(
+                    f"Razorpay refund outcome is unconfirmed for ₹{outcome.online_refund_attention:.2f}; "
+                    "contact the facility and do not retry the refund."
+                )
+            if outcome.offline_refund_pending:
+                details.append(
+                    f"Offline refund pending staff processing: ₹{outcome.offline_refund_pending:.2f}."
+                )
+            if outcome.online_refund_failed:
+                details.append(
+                    f"Online refund needs staff attention: ₹{outcome.online_refund_failed:.2f}."
+                )
+            messages.success(request, " ".join(details))
+    return redirect("calendar" if request.user.is_staff else "booking_history")
 
 
 @staff_required

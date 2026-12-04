@@ -16,18 +16,32 @@
 <section class="confirmation">
   <div class="confirm-icon">✓</div>
   <p class="eyebrow">DIGITAL RECEIPT / INVOICE</p>
-  <h1>Booking confirmed.</h1>
+  <h1>{% if booking.status == "cancelled" %}Booking cancelled.{% else %}Booking confirmed.{% endif %}</h1>
   <p class="confirm-lead">Keep this receipt for your records.</p>
   <div class="receipt">
     <div class="receipt-top"><span>BOOKING ID</span><strong>{{ booking.booking_id }}</strong></div>
     <div class="receipt-row"><span>Customer</span><strong>{{ booking.customer.name }}</strong></div>
     <div class="receipt-row"><span>Facility</span><strong>{{ booking.facility.name }}</strong></div>
+    <div class="receipt-row"><span>Sport</span><strong>{{ booking.get_sport_display }}</strong></div>
     <div class="receipt-row"><span>Date &amp; time</span><strong>{{ booking.start_at|date:"D, d M · g:i A" }}–{{ booking.end_at|time:"g:i A" }}</strong></div>
     <div class="receipt-row"><span>Total booking amount</span><strong>₹{{ booking.total_amount|floatformat:2 }}</strong></div>
     <div class="receipt-row"><span>Total paid so far</span><strong>₹{{ booking.advance_paid|floatformat:2 }}</strong></div>
     <div class="receipt-row"><span>Balance amount</span><strong>₹{{ booking.balance_due|floatformat:2 }}</strong></div>
     <div class="receipt-row"><span>Status</span><strong>{{ booking.get_status_display }}</strong></div>
+    {% if booking.status == "cancelled" %}
+      <div class="receipt-row"><span>Cancellation refund</span><strong>{% if booking.refund_eligible %}Eligible{% else %}Not eligible{% endif %}</strong></div>
+    {% endif %}
   </div>
+  {% if booking.status == "cancelled" and booking.refunds.exists %}
+    <section class="receipt payment-records" aria-label="Refund status">
+      {% for refund in booking.refunds.all %}
+        <div class="receipt-row">
+          <span>{{ refund.get_method_display }} refund · {{ refund.get_status_display }}</span>
+          <strong>₹{{ refund.amount|floatformat:2 }}</strong>
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
   {% if booking.payments.exists %}
     <section class="receipt payment-records" aria-labelledby="payment-records-title">
       <div class="receipt-top">

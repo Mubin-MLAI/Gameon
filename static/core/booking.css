@@ -4,7 +4,8 @@
 .availability-heading small.is-error{color:var(--red);font-size:12px;font-weight:700}
 .slot-hint{display:block;margin-top:8px;color:var(--muted);font-size:11px}
 .availability-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.slot-button{min-height:34px;border:1px solid #aebba8;background:#fff;color:var(--ink);font-size:10px;font-weight:600;cursor:pointer}
+.slot-button{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:34px;padding:5px;border:1px solid #aebba8;background:#fff;color:var(--ink);font-size:10px;font-weight:600;cursor:pointer}
+.slot-reason{font-size:8px;line-height:1.2;font-weight:400}
 .slot-button:hover,.slot-selected{background:var(--lime);border-color:var(--ink)}
-.slot-unavailable{background:#e4e6df;color:#9ca49b;border-color:#d5d9d1;text-decoration:line-through;cursor:not-allowed}
+.slot-unavailable{background:#e4e6df;color:#687067;border-color:#d5d9d1;cursor:not-allowed}
 @media(max-width:640px){.availability-slots{grid-template-columns:repeat(3,minmax(0,1fr))}}

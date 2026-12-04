@@ -10,12 +10,14 @@ from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
+from django.utils.html import escape
 from django.utils import timezone
 from django.urls import reverse
 
 from .booking_services import BookingConflict, create_booking, create_maintenance_block
+from .payment_gateway import PaymentGatewayOutcomeUnknown
 from .forms import RegistrationForm
-from .models import Booking, Customer, Facility, MaintenanceBlock, Payment, PaymentOrder
+from .models import Booking, BookingRefund, Customer, Facility, MaintenanceBlock, Payment, PaymentOrder
 
 
 class LandingPageTests(TestCase):
@@ -82,6 +84,25 @@ class BookingAvailabilityTests(TestCase):
 
 		self.assertEqual(created.total_amount, Decimal("3000.00"))
 
+	def test_booking_for_another_sport_still_conflicts_on_the_same_ground(self):
+		self.facility.available_sports = [
+			Facility.Sport.FOOTBALL_6V6,
+			Facility.Sport.FOOTBALL_9V9,
+		]
+		self.facility.save(update_fields=["available_sports"])
+		create_booking(**{**self.booking_data, "sport": Facility.Sport.FOOTBALL_6V6})
+
+		with self.assertRaisesRegex(BookingConflict, "Football \\(6v6\\)"):
+			create_booking(**{
+				**self.booking_data,
+				"sport": Facility.Sport.FOOTBALL_9V9,
+				"customer_mobile": "9876543211",
+			})
+
+	def test_booking_rejects_a_sport_not_available_at_the_selected_ground(self):
+		with self.assertRaisesRegex(ValueError, "available at this ground"):
+			create_booking(**{**self.booking_data, "sport": Facility.Sport.BOX_CRICKET_10V10})
+
 	def test_maintenance_block_rejects_booking(self):
 		MaintenanceBlock.objects.create(
 			facility=self.facility,
@@ -125,9 +146,13 @@ class OfflineBookingSyncTests(TestCase):
 		self.client.force_login(self.staff)
 
 	def test_offline_booking_reserves_slot_for_customer_availability(self):
+		start_at = timezone.localtime(timezone.now() + timedelta(days=2)).replace(
+			hour=18, minute=0, second=0, microsecond=0
+		)
 		response = self.client.post(reverse("offline_booking"), {
 			"facility": self.facility.pk,
-			"start_at": "2026-10-06T18:00",
+			"sport": Facility.Sport.FOOTBALL,
+			"start_at": start_at.strftime("%Y-%m-%dT%H:%M"),
 			"duration_minutes": 60,
 			"customer_name": "Asha Rao",
 			"customer_mobile": "9876543210",
@@ -144,11 +169,12 @@ class OfflineBookingSyncTests(TestCase):
 		self.assertEqual(Payment.objects.get(booking=booking).amount, Decimal("500.00"))
 		availability = self.client.get(reverse("availability"), {
 			"facility": self.facility.pk,
-			"date": "2026-10-06",
+			"date": start_at.date().isoformat(),
 			"duration": 60,
 		})
 		slot = next(slot for slot in availability.json()["slots"] if slot["start"] == "18:00")
 		self.assertFalse(slot["available"])
+		self.assertIn("Football", slot["reason"])
 
 	def test_offline_booking_form_shows_availability_before_customer_details(self):
 		response = self.client.get(reverse("offline_booking"))
@@ -165,6 +191,38 @@ class OfflineBookingSyncTests(TestCase):
 		self.assertEqual(positions, sorted(positions))
 		self.assertContains(response, 'id="availability-slots"')
 		self.assertContains(response, "availability/?")
+		self.assertContains(response, 'id="id_sport"')
+		self.assertContains(response, "Choose a sport")
+
+	def test_booking_form_exposes_only_the_selected_ground_sports_to_the_picker(self):
+		self.facility.available_sports = [
+			Facility.Sport.BOX_CRICKET_10V10,
+			Facility.Sport.FOOTBALL_9V9,
+		]
+		self.facility.save(update_fields=["available_sports"])
+
+		response = self.client.get(reverse("offline_booking"))
+
+		self.assertContains(response, "Box Cricket (10v10)")
+		self.assertContains(response, "Football (9v9)")
+
+	def test_booking_ground_options_follow_the_requested_order(self):
+		grounds = [
+			("Mini Box Cricket (1) and Nets (3)", Facility.Sport.MINI_BOX_CRICKET_1),
+			("Box Cricket (10v10) & Football (9v9)", Facility.Sport.BOX_CRICKET_10V10),
+			("Football (6v6)", Facility.Sport.FOOTBALL_6V6),
+		]
+		for name, sport in grounds:
+			Facility.objects.create(name=name, sport=sport, hourly_rate=Decimal("1000.00"))
+
+		response = self.client.get(reverse("offline_booking"))
+		content = response.content.decode()
+		option_positions = [
+			content.index(f">{escape(name)}</option>")
+			for name, _sport in reversed(grounds)
+		]
+
+		self.assertEqual(option_positions, sorted(option_positions))
 
 	def test_offline_booking_with_formatted_mobile_appears_in_customer_account(self):
 		customer_user = User.objects.create_user(username="9876500123")
@@ -179,6 +237,7 @@ class OfflineBookingSyncTests(TestCase):
 
 		response = self.client.post(reverse("offline_booking"), {
 			"facility": self.facility.pk,
+			"sport": Facility.Sport.FOOTBALL,
 			"start_at": start_at.strftime("%Y-%m-%dT%H:%M"),
 			"duration_minutes": 60,
 			"customer_name": "Linked Customer",
@@ -404,6 +463,238 @@ class OfflineBookingSyncTests(TestCase):
 				self.assertEqual(self.client.get(reverse(route_name)).status_code, 200)
 
 
+@override_settings(RAZORPAY_WEBHOOK_SECRET="cancel_webhook_secret")
+class BookingCancellationTests(TestCase):
+	def setUp(self):
+		self.user = User.objects.create_user(username="cancelcustomer", password="not-a-real-secret")
+		self.customer = Customer.objects.create(
+			user=self.user,
+			name="Cancellation Customer",
+			mobile="9000001001",
+		)
+		self.facility = Facility.objects.create(
+			name="Cancellation Ground",
+			sport=Facility.Sport.FOOTBALL,
+			hourly_rate=Decimal("2000.00"),
+		)
+		self.client.force_login(self.user)
+
+	def make_booking(self, *, start_at=None):
+		start_at = start_at or timezone.now() + timedelta(days=3)
+		return Booking.objects.create(
+			customer=self.customer,
+			facility=self.facility,
+			sport=Facility.Sport.FOOTBALL,
+			start_at=start_at,
+			end_at=start_at + timedelta(hours=1),
+			source=Booking.Source.ONLINE,
+			status=Booking.Status.CONFIRMED,
+			total_amount=Decimal("2000.00"),
+		)
+
+	def test_customer_sees_policy_and_can_cancel_future_booking(self):
+		booking = self.make_booking()
+		history = self.client.get(reverse("booking_history"))
+		self.assertNotContains(history, "Cancellation policy:")
+		self.assertContains(history, "cancellation-disclosure")
+		self.assertContains(history, "Cancel at least 24 hours before the scheduled start")
+		self.assertContains(history, reverse("cancel_customer_booking", args=[booking.booking_id]))
+
+		response = self.client.post(reverse("cancel_customer_booking", args=[booking.booking_id]))
+
+		booking.refresh_from_db()
+		self.assertRedirects(response, reverse("booking_history"))
+		self.assertEqual(booking.status, Booking.Status.CANCELLED)
+		self.assertTrue(booking.refund_eligible)
+		self.assertIsNotNone(booking.cancelled_at)
+
+	def test_customer_cannot_cancel_another_customers_booking(self):
+		other_user = User.objects.create_user(username="othercustomer")
+		other_customer = Customer.objects.create(
+			user=other_user,
+			name="Other Customer",
+			mobile="9000001002",
+		)
+		booking = self.make_booking()
+		booking.customer = other_customer
+		booking.save(update_fields=["customer"])
+
+		response = self.client.post(reverse("cancel_customer_booking", args=[booking.booking_id]))
+
+		self.assertEqual(response.status_code, 404)
+		booking.refresh_from_db()
+		self.assertEqual(booking.status, Booking.Status.CONFIRMED)
+
+	def test_staff_calendar_reveals_highlighted_policy_from_cancel_disclosure(self):
+		booking = self.make_booking(start_at=timezone.now() + timedelta(hours=2))
+		staff = User.objects.create_user(username="cancelstaff", is_staff=True)
+		self.client.force_login(staff)
+
+		response = self.client.get(reverse("calendar"))
+
+		self.assertNotContains(response, "Cancellation policy:")
+		self.assertContains(response, "cancellation-disclosure")
+		self.assertContains(response, "Cancel at least 24 hours before the scheduled start")
+		self.assertContains(response, reverse("cancel_booking", args=[booking.booking_id]))
+
+	def test_refund_eligibility_uses_exact_24_hour_cutoff(self):
+		now = timezone.now()
+		eligible_booking = self.make_booking(start_at=now + timedelta(hours=24))
+		late_booking = self.make_booking(start_at=now + timedelta(hours=23, minutes=59))
+
+		with patch("core.cancellation_services.timezone.now", return_value=now):
+			self.client.post(reverse("cancel_customer_booking", args=[eligible_booking.booking_id]))
+			self.client.post(reverse("cancel_customer_booking", args=[late_booking.booking_id]))
+
+		eligible_booking.refresh_from_db()
+		late_booking.refresh_from_db()
+		self.assertTrue(eligible_booking.refund_eligible)
+		self.assertFalse(late_booking.refund_eligible)
+
+	def test_eligible_online_refund_is_requested_and_recorded(self):
+		booking = self.make_booking()
+		original_payment = Payment.objects.create(
+			booking=booking,
+			customer=self.customer,
+			amount=Decimal("500.00"),
+			method=Booking.PaymentMethod.ONLINE,
+			reference="pay_cancel_500",
+		)
+
+		with patch(
+			"core.cancellation_services.create_refund",
+			return_value=("rfnd_cancel_500", "processed"),
+		) as create_refund:
+			response = self.client.post(reverse("cancel_customer_booking", args=[booking.booking_id]))
+
+		booking.refresh_from_db()
+		refund = BookingRefund.objects.get(original_payment=original_payment)
+		ledger_payment = Payment.objects.get(refund_record=refund)
+		self.assertRedirects(response, reverse("booking_history"))
+		self.assertEqual(booking.status, Booking.Status.CANCELLED)
+		self.assertEqual(refund.status, BookingRefund.Status.PROCESSED)
+		self.assertEqual(ledger_payment.direction, Payment.Direction.REFUNDED)
+		self.assertEqual(ledger_payment.reference, "rfnd_cancel_500")
+		create_refund.assert_called_once_with(
+			payment_id="pay_cancel_500",
+			amount_paise=50000,
+			booking_id=booking.booking_id,
+		)
+
+	def test_unknown_gateway_result_stays_pending_and_warns_customer(self):
+		booking = self.make_booking()
+		original_payment = Payment.objects.create(
+			booking=booking,
+			customer=self.customer,
+			amount=Decimal("500.00"),
+			method=Booking.PaymentMethod.ONLINE,
+			reference="pay_cancel_unknown",
+		)
+
+		with patch(
+			"core.cancellation_services.create_refund",
+			side_effect=PaymentGatewayOutcomeUnknown("Timeout; outcome unknown."),
+		):
+			response = self.client.post(
+				reverse("cancel_customer_booking", args=[booking.booking_id]),
+				follow=True,
+			)
+
+		refund = BookingRefund.objects.get(original_payment=original_payment)
+		self.assertEqual(refund.status, BookingRefund.Status.PENDING)
+		self.assertIn("Timeout", refund.failure_reason)
+		self.assertContains(response, "outcome is unconfirmed")
+		self.assertFalse(Payment.objects.filter(refund_record=refund).exists())
+
+	def test_processed_refund_webhook_is_idempotent(self):
+		booking = self.make_booking()
+		original_payment = Payment.objects.create(
+			booking=booking,
+			customer=self.customer,
+			amount=Decimal("500.00"),
+			method=Booking.PaymentMethod.ONLINE,
+			reference="pay_cancel_webhook",
+		)
+		with patch(
+			"core.cancellation_services.create_refund",
+			return_value=("rfnd_cancel_webhook", "pending"),
+		):
+			self.client.post(reverse("cancel_customer_booking", args=[booking.booking_id]))
+
+		payload = {
+			"event": "refund.processed",
+			"payload": {
+				"refund": {
+					"entity": {
+						"id": "rfnd_cancel_webhook",
+						"payment_id": original_payment.reference,
+						"amount": 50000,
+						"currency": "INR",
+						"status": "processed",
+					},
+				},
+			},
+		}
+		body = json.dumps(payload).encode("utf-8")
+		signature = hmac.new(
+			b"cancel_webhook_secret",
+			body,
+			hashlib.sha256,
+		).hexdigest()
+
+		for _ in range(2):
+			response = self.client.post(
+				reverse("razorpay_webhook"),
+				data=body,
+				content_type="application/json",
+				HTTP_X_RAZORPAY_SIGNATURE=signature,
+			)
+			self.assertEqual(response.status_code, 200)
+
+		refund = BookingRefund.objects.get(original_payment=original_payment)
+		self.assertEqual(refund.status, BookingRefund.Status.PROCESSED)
+		self.assertEqual(Payment.objects.filter(refund_record=refund).count(), 1)
+
+	def test_offline_refund_waits_for_staff_confirmation_in_admin(self):
+		booking = self.make_booking()
+		original_payment = Payment.objects.create(
+			booking=booking,
+			customer=self.customer,
+			amount=Decimal("500.00"),
+			method=Booking.PaymentMethod.UPI,
+			reference="upi_cancel_500",
+		)
+		self.client.post(reverse("cancel_customer_booking", args=[booking.booking_id]))
+		refund = BookingRefund.objects.get(original_payment=original_payment)
+		self.assertEqual(refund.status, BookingRefund.Status.PENDING)
+		self.assertFalse(Payment.objects.filter(
+			booking=booking,
+			direction=Payment.Direction.REFUNDED,
+		).exists())
+
+		admin_user = User.objects.create_superuser(
+			username="refund-admin",
+			password="not-a-real-secret",
+			email="refund-admin@example.com",
+		)
+		self.client.force_login(admin_user)
+		response = self.client.post(
+			reverse("admin:core_bookingrefund_change", args=[refund.pk]),
+			{
+				"status": BookingRefund.Status.PROCESSED,
+				"reference": "upi-refund-500",
+				"failure_reason": "",
+				"_save": "Save",
+			},
+		)
+
+		refund.refresh_from_db()
+		self.assertEqual(response.status_code, 302)
+		self.assertEqual(refund.status, BookingRefund.Status.PROCESSED)
+		self.assertEqual(refund.ledger_payment.direction, Payment.Direction.REFUNDED)
+		self.assertEqual(refund.ledger_payment.recorded_by, admin_user)
+
+
 @override_settings(
 	RAZORPAY_KEY_ID="rzp_test_key",
 	RAZORPAY_KEY_SECRET="test_secret",
@@ -491,6 +782,7 @@ class CustomerRazorpayFlowTests(TestCase):
 		)
 		response = self.client.post(reverse("book_facility"), {
 			"facility": self.facility.pk,
+			"sport": Facility.Sport.FOOTBALL,
 			"start_at": start_at.strftime("%Y-%m-%dT%H:%M"),
 			"duration_minutes": 60,
 		})
@@ -499,6 +791,7 @@ class CustomerRazorpayFlowTests(TestCase):
 		self.assertEqual(response.status_code, 302)
 		self.assertRedirects(response, reverse("booking_payment", args=[booking.booking_id]), fetch_redirect_response=False)
 		self.assertEqual(booking.status, Booking.Status.PENDING_PAYMENT)
+		self.assertEqual(booking.sport, Facility.Sport.FOOTBALL)
 		self.assertEqual(booking.advance_required, Decimal("500.00"))
 		self.assertTrue(PaymentOrder.objects.filter(booking=booking, order_id="order_test_booking").exists())
 		create_order_mock.assert_called_once()

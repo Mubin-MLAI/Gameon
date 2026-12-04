@@ -15,6 +15,7 @@ urlpatterns = [
     path("webhooks/payments/", views.razorpay_webhook, name="razorpay_webhook"),
     path("payments/razorpay/webhook/", views.razorpay_webhook, name="razorpay_webhook_legacy"),
     path("bookings/", views.booking_history, name="booking_history"),
+    path("bookings/<str:booking_id>/cancel/", views.cancel_booking, name="cancel_customer_booking"),
     path("notifications/", views.booking_notifications, name="booking_notifications"),
     path("bookings/<str:booking_id>/", views.booking_confirmation, name="booking_confirmation"),
     path("availability/", views.availability, name="availability"),

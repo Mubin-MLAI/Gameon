@@ -9,8 +9,8 @@
   <div class="section-heading"><div><p class="eyebrow">PICK YOUR PLAY</p><h2>Find your field.</h2></div><span class="section-note">Real-time availability <span class="open-indicator"></span></span></div>
   <div class="facility-grid">
     {% for facility in facilities %}
-    <article class="facility-card facility-{{ facility.sport }}">
-      <div class="facility-image" role="img" aria-label="{{ facility.get_sport_display }} facility"><span class="sport-tag">{{ facility.get_sport_display }}</span><span class="facility-number">0{{ forloop.counter }}</span></div>
+    <article class="facility-card facility-{{ facility.sport_css_class }}">
+      <div class="facility-image" role="img" aria-label="{{ facility.available_sport_labels|join:', ' }} facility"><span class="sport-tag">{{ facility.available_sport_labels|join:", " }}</span><span class="facility-number">0{{ forloop.counter }}</span></div>
       <div class="facility-info"><div><h3>{{ facility.name }}</h3><p>{{ facility.description|default:"A great space for your next game." }}</p></div><div class="facility-bottom"><span class="rate">₹{{ facility.hourly_rate|floatformat:0 }}<small> / hour</small></span>{% if user.is_authenticated %}<a class="round-link" href="{% url 'book_facility' %}" aria-label="Book {{ facility.name }}">↗</a>{% else %}<a class="round-link" href="{% url 'login' %}?next={% url 'book_facility' %}" aria-label="Book {{ facility.name }}">↗</a>{% endif %}</div></div>
     </article>
     {% empty %}<div class="empty-state"><p class="eyebrow">READY WHEN YOU ARE</p><h3>Facilities are being set up.</h3><p>Check back soon, or sign in to the staff dashboard to add your venues.</p></div>{% endfor %}
