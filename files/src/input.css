@@ -20,7 +20,7 @@
   .btn-ghost { @apply border border-white/25 text-white hover:border-turf hover:text-turf; }
   article[id="cricket"]:target,
   article[id="football"]:target,
-  article[id="tennis"]:target {
+  article[id="nets"]:target {
     outline: 2px solid #D9AA52;
     outline-offset: 4px;
     box-shadow: 0 0 30px rgba(217,170,82,.4);

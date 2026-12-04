@@ -1,7 +1,7 @@
 /* GameOn: global logic. Loaded on every page after GSAP, ScrollTrigger and Lenis. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const WHATSAPP = '919573392748';
+  const WHATSAPP = '919666666621';
 
   /* ---------- Shared components ---------- */
   const links = [['/', 'Home'], ['about.html', 'About'], ['pricing.html', 'Book & Pricing'], ['gallery.html', 'Gallery & Events'], ['contactus.html', 'Contact Us']];
@@ -14,7 +14,7 @@
       <ul class="hidden items-center gap-8 lg:flex">
         ${links.map(([h, t]) => `<li><a href="${h}" class="text-sm font-medium transition-colors hover:text-turf ${h === here ? 'text-turf' : 'text-white/80'}">${t}</a></li>`).join('')}
       </ul>
-      <a href="/portal/" class="btn btn-primary magnetic hidden lg:inline-flex">Book a Slot</a>
+      <a href="/accounts/login/" class="btn btn-primary hidden lg:inline-flex">Book a Slot</a>
       <button id="menu-btn" class="lg:hidden" aria-label="Open menu" aria-expanded="false">
         <span class="block h-0.5 w-7 bg-white"></span><span class="mt-1.5 block h-0.5 w-7 bg-white"></span><span class="mt-1.5 block h-0.5 w-5 bg-turf"></span>
       </button>
@@ -155,17 +155,6 @@
     document.addEventListener('mouseover', (e) =>
       gsap.to(cur, { scale: e.target.closest('a,button,input,select,textarea') ? 1.8 : 1, duration: 0.25 }));
   } else cur.remove();
-
-  /* ---------- Magnetic buttons ---------- */
-  document.addEventListener('pointermove', (e) => {
-    if (reduce) return;
-    document.querySelectorAll('.magnetic').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const near = Math.hypot(dx, dy) < Math.max(r.width, 90);
-      gsap.to(el, { x: near ? dx * 0.25 : 0, y: near ? dy * 0.25 : 0, duration: 0.35, ease: 'power2.out' });
-    });
-  });
 
   /* ---------- Ripple on any .btn ---------- */
   document.addEventListener('click', (e) => {

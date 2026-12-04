@@ -1,6 +1,6 @@
 /* Sends booking and contact form details to WhatsApp for user review. */
 (() => {
-  const WHATSAPP = '919573392748';
+  const WHATSAPP = '919666666621';
   const forms = document.querySelectorAll('[data-whatsapp-form]');
 
   forms.forEach((form) => {
